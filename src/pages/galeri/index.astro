@@ -1,0 +1,163 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDateId } from '../../data/labels';
+
+const items = (await getCollection('gallery')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+---
+
+<BaseLayout
+  title="Galeri"
+  description="Dokumentasi kegiatan, workshop, meetup, dan kolaborasi komunitas Pasamandev di Pasaman."
+>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Dokumentasi</p>
+      <h1 class="page-title">Galeri Kegiatan</h1>
+      <p class="lead">
+        Potret pertemuan, workshop, ngoding bareng, dan kolaborasi komunitas anak nagari di Kabupaten Pasaman.
+      </p>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top: 32px">
+    <div class="wrap">
+      <div class="card-grid three">
+        {
+          items.map((item, idx) => {
+            const dateStr = formatDateId(item.data.date);
+            return (
+              <button
+                type="button"
+                class="gallery-card"
+                data-gallery-item
+                data-index={idx}
+                data-src={item.data.image}
+                data-title={item.data.title}
+                data-caption={item.data.caption ?? ''}
+                data-date={dateStr}
+              >
+                <div class="gallery-thumb">
+                  <img src={item.data.image} alt={item.data.title} loading="lazy" />
+                </div>
+                <div style="padding: 4px 4px 6px">
+                  <span style="display: block; font-size: 12px; font-weight: 700; color: var(--teal)">
+                    {dateStr}
+                  </span>
+                  <span style="display: block; margin-top: 2px; font-size: 18px; font-weight: 800; letter-spacing: -0.01em">
+                    {item.data.title}
+                  </span>
+                  {item.data.caption && (
+                    <span style="display: block; margin-top: 4px; font-size: 14px; color: var(--soft)">
+                      {item.data.caption}
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <dialog id="gallery-lightbox" class="lightbox" closedby="any" aria-labelledby="lightbox-title">
+    <div class="lightbox-head">
+      <h2 id="lightbox-title" style="margin: 0; font-size: 20px; font-weight: 800" data-lb-title>
+        Foto Kegiatan
+      </h2>
+      <form method="dialog">
+        <button
+          type="submit"
+          class="act"
+          aria-label="Tutup pratinjau"
+          style="min-height: 38px; padding: 0 14px"
+        >
+          Tutup
+        </button>
+      </form>
+    </div>
+
+    <div class="lightbox-body">
+      <img class="lightbox-img" src="" alt="" data-lb-img />
+      <p style="margin: 14px 0 0; font-size: 15px; color: var(--soft)" data-lb-caption></p>
+    </div>
+
+    <div class="lightbox-foot">
+      <span style="font-size: 13px; font-weight: 600; color: var(--soft)" data-lb-date></span>
+      <div style="display: flex; gap: 8px">
+        <button type="button" class="act" data-lb-prev>← Sebelumnya</button>
+        <button type="button" class="act" data-lb-next>Berikutnya →</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gallery-item]'));
+    const dialog = document.getElementById('gallery-lightbox') as HTMLDialogElement | null;
+    const lbImg = dialog?.querySelector<HTMLImageElement>('[data-lb-img]');
+    const lbTitle = dialog?.querySelector<HTMLElement>('[data-lb-title]');
+    const lbCaption = dialog?.querySelector<HTMLElement>('[data-lb-caption]');
+    const lbDate = dialog?.querySelector<HTMLElement>('[data-lb-date]');
+    const prevBtn = dialog?.querySelector<HTMLButtonElement>('[data-lb-prev]');
+    const nextBtn = dialog?.querySelector<HTMLButtonElement>('[data-lb-next]');
+
+    let currentIndex = 0;
+
+    const showItem = (index: number) => {
+      if (!cards.length || !dialog || !lbImg || !lbTitle || !lbCaption || !lbDate) return;
+      currentIndex = (index + cards.length) % cards.length;
+      const item = cards[currentIndex];
+      const title = item.dataset.title || '';
+      const caption = item.dataset.caption || '';
+      const src = item.dataset.src || '';
+      const date = item.dataset.date || '';
+
+      lbImg.src = src;
+      lbImg.alt = title;
+      lbTitle.textContent = title;
+      lbCaption.textContent = caption;
+      lbCaption.hidden = !caption;
+      lbDate.textContent = date;
+    };
+
+    for (const card of cards) {
+      card.addEventListener('click', () => {
+        if (!dialog) return;
+        const idx = Number(card.dataset.index || '0');
+        showItem(idx);
+        dialog.showModal();
+      });
+    }
+
+    prevBtn?.addEventListener('click', () => showItem(currentIndex - 1));
+    nextBtn?.addEventListener('click', () => showItem(currentIndex + 1));
+
+    dialog?.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        showItem(currentIndex - 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        showItem(currentIndex + 1);
+      }
+    });
+
+    // Fallback light-dismiss for browsers without <dialog closedby> support
+    if (dialog && !('closedBy' in HTMLDialogElement.prototype)) {
+      const isOutside = (e: PointerEvent) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = isOutside(e);
+      });
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && isOutside(e)) dialog.close();
+      });
+    }
+  </script>
+</BaseLayout>

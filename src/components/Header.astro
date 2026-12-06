@@ -1,0 +1,81 @@
+---
+interface Props {
+  siteName: string;
+  joinUrl: string;
+}
+
+const { siteName, joinUrl } = Astro.props;
+const pathname = Astro.url.pathname;
+const isExternalJoin = joinUrl.startsWith('http');
+
+const navItems = [
+  { label: 'Butuh apa', href: '/#butuh', match: '' },
+  { label: 'Peta', href: '/#peta', match: '' },
+  { label: 'Project', href: '/project', match: '/project' },
+  { label: 'Artikel', href: '/artikel', match: '/artikel' },
+  { label: 'Galeri', href: '/galeri', match: '/galeri' },
+  { label: 'Komunitas', href: '/#komunitas', match: '' },
+];
+
+const isCurrent = (match: string) =>
+  Boolean(match) && (pathname === match || pathname.startsWith(`${match}/`));
+---
+
+<header>
+  <div class="wrap bar">
+    <a href="/" class="brand-link">
+      <img
+        src="/images/brand/logo.png"
+        alt=""
+        width="26"
+        height="28"
+        style="width: 26px; height: 28px; object-fit: contain"
+      />
+      <span class="brand-text">{siteName}</span>
+    </a>
+
+    <nav class="navlinks" aria-label="Utama">
+      {
+        navItems.map((item) => (
+          <a href={item.href} aria-current={isCurrent(item.match) ? 'page' : undefined}>
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div style="display: flex; align-items: center; gap: 8px">
+      <button
+        type="button"
+        class="theme-btn"
+        data-theme-toggle
+        aria-label="Ganti tema warna"
+        title="Ganti tema warna"
+      >
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+          <circle cx="12" cy="12" r="8"></circle>
+          <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"></path>
+        </svg>
+      </button>
+
+      <a
+        href={joinUrl}
+        class="btn join-nav-btn"
+        target={isExternalJoin ? '_blank' : undefined}
+        rel={isExternalJoin ? 'noopener noreferrer' : undefined}
+      >
+        Gabung
+      </a>
+    </div>
+  </div>
+
+  <nav class="chipnav" aria-label="Pintasan">
+    {
+      navItems.map((item) => (
+        <a href={item.href} aria-current={isCurrent(item.match) ? 'page' : undefined}>
+          {item.label}
+        </a>
+      ))
+    }
+  </nav>
+</header>

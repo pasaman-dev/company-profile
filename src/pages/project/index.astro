@@ -1,0 +1,98 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS } from '../../data/labels';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const typesPresent = Array.from(new Set(projects.map((p) => p.data.project_type)));
+---
+
+<BaseLayout
+  title="Project"
+  description="Daftar project digital, platform data terbuka, dan produk komunitas yang dibangun oleh Pasamandev."
+>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Karya Komunitas</p>
+      <h1 class="page-title">Project Pasamandev</h1>
+      <p class="lead">
+        Inisiatif digital, portal informasi, dan produk teknologi yang dirancang dan dirawat bersama talenta Pasaman.
+      </p>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top: 32px">
+    <div class="wrap">
+      <div class="toolbar">
+        <div class="filter-chips" role="group" aria-label="Filter tipe project">
+          <button type="button" class="chip" data-filter-type="all" aria-pressed="true">Semua</button>
+          {
+            typesPresent.map((t) => (
+              <button type="button" class="chip" data-filter-type={t} aria-pressed="false">
+                {PROJECT_TYPE_LABELS[t] ?? t}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="card-grid" data-project-grid>
+        {
+          projects.map((project) => (
+            <a
+              href={`/project/${project.id}`}
+              class="card"
+              data-project-card
+              data-type={project.data.project_type}
+            >
+              {project.data.cover && (
+                <div class="card-media">
+                  <img src={project.data.cover} alt={project.data.title} loading="lazy" />
+                </div>
+              )}
+              <div class="badge-row">
+                <span class="badge">
+                  {PROJECT_TYPE_LABELS[project.data.project_type] ?? project.data.project_type}
+                </span>
+                <span class="badge badge-orange">
+                  {PROJECT_STATUS_LABELS[project.data.status] ?? project.data.status}
+                </span>
+              </div>
+              <h2 style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em">
+                {project.data.title}
+              </h2>
+              <p style="margin: 0; font-size: 15px; color: var(--soft)">{project.data.excerpt}</p>
+              {project.data.tech_stack && project.data.tech_stack.length > 0 && (
+                <div class="tag-row">
+                  {project.data.tech_stack.map((tech) => (
+                    <span class="tag">{tech.name}</span>
+                  ))}
+                </div>
+              )}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const filterBtns = document.querySelectorAll<HTMLButtonElement>('[data-filter-type]');
+    const cards = document.querySelectorAll<HTMLElement>('[data-project-card]');
+
+    for (const btn of filterBtns) {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.filterType || 'all';
+        for (const b of filterBtns) {
+          b.setAttribute('aria-pressed', b.dataset.filterType === selected ? 'true' : 'false');
+        }
+        for (const card of cards) {
+          card.hidden = selected !== 'all' && card.dataset.type !== selected;
+        }
+      });
+    }
+  </script>
+</BaseLayout>
