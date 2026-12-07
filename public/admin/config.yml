@@ -2,10 +2,10 @@ backend:
   name: github
   repo: pasaman-dev/company-profile
   # Ganti ke `main` setelah branch `pasamandev-v2` di-merge ke `main`.
-  branch: pasamandev-v2
+  branch: main
   # Saat deploy ke Cloudflare Pages dengan domain kustom, isi base_url sesuai domain produksi,
   # contoh: https://pasamandev.id
-  base_url: https://pasamandev.id
+  base_url: https://pasamandev.com
   auth_endpoint: api/auth
 
 locale: id
