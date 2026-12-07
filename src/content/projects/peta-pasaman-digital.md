@@ -14,8 +14,8 @@ tech_stack:
   - name: "GeoJSON"
   - name: "TypeScript"
 ---
-**Peta Pasaman Digital** memetakan fasilitas publik, layanan kesehatan, situs sejarah, dan destinasi alam di 12 kecamatan Kabupaten Pasaman secara kolaboratif bersama warga dan kontributor lokal.
+**Peta Pasaman Digital** memetakan fasilitas publik, layanan kesehatan, situs sejarah, dan tempat wisata di 12 kecamatan Kabupaten Pasaman bersama warga serta kontributor lokal.
 
 ## Tahap pengembangan
 
-Saat ini peta sudah memuat koordinat dasar, ibu kota kecamatan, serta titik sorotan utama. Warga dapat mengusulkan lokasi baru agar cakupan informasi di seluruh nagari semakin lengkap.
+Saat ini peta sudah memuat koordinat dasar, ibu kota kecamatan, dan titik sorotan utama. Warga dapat mengusulkan tempat atau layanan baru supaya catatan informasi di tiap nagari makin lengkap.

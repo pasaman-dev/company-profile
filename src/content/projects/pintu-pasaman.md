@@ -18,8 +18,8 @@ tech_stack:
   - name: "Sveltia CMS"
   - name: "Cloudflare Pages"
 ---
-**Pintu Pasaman** adalah portal terbuka yang dirawat oleh komunitas Pasamandev untuk membantu warga, perantau, maupun pendatang menemukan informasi penting seputar Kabupaten Pasaman dalam satu tempat.
+**Pintu Pasaman** adalah portal terbuka yang kami rawat di Pasamandev agar warga, perantau, dan pendatang bisa menemukan informasi penting seputar Kabupaten Pasaman dalam satu halaman.
 
 ## Mengapa dibangun
 
-Informasi layanan publik, wisata, berita, dan data daerah sering tersebar di banyak situs berbeda. Melalui Pintu Pasaman, tautan resmi dan sorotan lokasi per kecamatan dirangkum dengan struktur yang ringan, cepat diakses di jaringan seluler, dan mudah diperbarui oleh kontributor komunitas.
+Tautan layanan publik, lokasi wisata, berita, dan data resmi daerah biasanya tersebar di banyak situs berbeda. Di halaman ini, kami merangkum tautan resmi dan sorotan lokasi per kecamatan agar ringan dibuka dari ponsel dan mudah diperbarui oleh anggota komunitas.

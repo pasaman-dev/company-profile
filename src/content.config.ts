@@ -107,7 +107,7 @@ const articles = defineCollection({
     date: z.coerce.date(),
     excerpt: z.string(),
     category: z.enum(['karier', 'belajar', 'produk', 'teknologi']),
-    author_name: z.string().default('Tim Pasaman Dev'),
+    author_name: z.string().default('Tim Pasamandev'),
     featured: z.boolean().default(false),
     featured_image: z.string().optional(),
   }),

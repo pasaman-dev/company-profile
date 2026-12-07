@@ -14,8 +14,8 @@ tech_stack:
   - name: "BPS Statistics"
   - name: "Markdown"
 ---
-**Pasaman dalam Data** adalah inisiatif literasi data dari Pasamandev yang mengolah statistik publik tentang Kabupaten Pasaman menjadi ringkasan dan visualisasi yang mudah dipahami.
+**Pasaman dalam Data** adalah seri catatan dan grafik dari Pasamandev yang mengolah data terbuka Kabupaten Pasaman menjadi ringkasan yang mudah dibaca.
 
 ## Tujuan program
 
-Mendekatkan data resmi daerah kepada pelajar, pelaku UMKM, peneliti, dan masyarakat umum agar diskusi pembangunan daerah berbasis fakta dan angka yang akurat.
+Kami ingin mendekatkan data resmi dari BPS dan portal Satu Data kepada pelajar, pelaku UMKM, peneliti, dan masyarakat umum supaya pembaca bisa melihat kondisi Pasaman lewat angka yang terverifikasi.

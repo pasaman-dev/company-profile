@@ -1,7 +1,7 @@
 ---
-title: "Web News — Info Pasaman"
+title: "Web News: Info Pasaman"
 date: 2026-07-15
-excerpt: "Portal berita lokal Kabupaten Pasaman — \"Media Terdepan Untuk Pasaman\" dengan liputan pemerintahan, pendidikan, olahraga, dan pariwisata."
+excerpt: "Portal berita lokal Kabupaten Pasaman dengan liputan pemerintahan, pendidikan, olahraga, dan pariwisata."
 project_type: "web_app"
 status: "completed"
 featured: false
@@ -16,19 +16,17 @@ tech_stack:
   - name: "PHP"
   - name: "MySQL"
 ---
-**Info Pasaman** adalah portal berita lokal dengan tagline "Media Terdepan Untuk Pasaman". Situs ini menjadi salah satu sumber informasi utama bagi masyarakat Kabupaten Pasaman, Sumatera Barat.
+**Info Pasaman** adalah portal berita lokal dengan tagline "Media Terdepan Untuk Pasaman" yang menyajikan kabar harian untuk masyarakat Kabupaten Pasaman, Sumatera Barat.
 
 ## Yang dikerjakan
 
-Website berita membutuhkan struktur yang mampu menampung banyak tulisan dan tetap mudah ditelusuri:
+Website berita perlu struktur yang sanggup menampung banyak tulisan dan tetap mudah ditelusuri:
 
-- **Publikasi multi-kategori** — pemerintahan, pendidikan, olahraga, pariwisata, opini, hingga berita nasional yang relevan dengan daerah.
-- **Arsip dan pencarian** agar pembaca mudah menemukan berita lama maupun terbaru.
-- **Navigasi antar halaman** (pagination) untuk menjelajah banyak artikel dengan nyaman.
-- **Integrasi media sosial** sehingga berita mudah disebarkan ke Facebook, Instagram, X, dan YouTube.
+- Publikasi multi-kategori untuk liputan pemerintahan, pendidikan, olahraga, pariwisata, opini, serta berita nasional yang terkait dengan daerah.
+- Arsip dan kotak pencarian agar pembaca mudah menemukan berita lama maupun terbaru.
+- Navigasi antar halaman (pagination) untuk menelusuri daftar artikel dengan nyaman.
+- Integrasi tautan berbagi ke Facebook, Instagram, X, dan YouTube.
 
-## Kenapa proyek ini penting
+## Kenapa project ini penting
 
-Informasi yang terpusat dan mudah diakses membantu masyarakat mengikuti perkembangan daerahnya. Bagi pemerintah dan lembaga lokal, portal seperti ini menjadi kanal resmi untuk menyampaikan program dan pengumuman.
-
-Proyek ini menunjukkan bahwa kebutuhan media dan informasi daerah bisa dijawab dengan solusi yang dibangun oleh talenta lokal.
+Informasi daerah yang terpusat membantu warga mengikuti perkembangan terbaru di Pasaman, sekaligus memberi kanal yang jelas bagi pemerintah dan lembaga lokal saat menyampaikan pengumuman publik.

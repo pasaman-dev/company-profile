@@ -192,7 +192,7 @@ collections:
           - { label: Belajar, value: belajar }
           - { label: Produk, value: produk }
           - { label: Teknologi, value: teknologi }
-      - { label: Penulis, name: author_name, widget: string, default: Tim Pasaman Dev }
+      - { label: Penulis, name: author_name, widget: string, default: Tim Pasamandev }
       - { label: Artikel Pilihan, name: featured, widget: boolean, default: false }
       - { label: Gambar Utama, name: featured_image, widget: image, required: false }
       - { label: Isi Artikel, name: body, widget: markdown }
