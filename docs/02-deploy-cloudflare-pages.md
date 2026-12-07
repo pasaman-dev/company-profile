@@ -15,48 +15,101 @@ Dengan arsitektur ini, Anda **tidak perlu** menyewa atau membebani VPS Dokploy u
    - **Build output directory**: `dist`
 5. Tambahkan environment variable (opsional jika sudah memakai custom domain):
    - `SITE_URL` = `https://pasamandev.id` (sesuaikan dengan domain Anda).
-6. Klik **Save and Deploy**. Dalam ~1 menit situs sudah live di `*.pages.dev`.
+6. Klik **Save and Deploy**. Dalam ~1 menit situs sudah live di `https://<nama-proyek>.pages.dev`.
 7. Pasang **Custom Domain** di menu **Custom domains** pada proyek Pages tersebut (otomatis mendapat SSL).
 
 ---
 
-## 2. Aktifkan Login GitHub untuk Sveltia CMS (`/admin`)
+## 2. Panduan Lengkap Membuat GitHub Client ID & Client Secret untuk Login CMS (`/admin`)
 
-Endpoint OAuth sudah tersedia di `functions/api/auth.ts` dan `functions/api/callback.ts` (otomatis dijalankan oleh Cloudflare Pages Functions secara gratis).
+Sveltia CMS di `/admin` menggunakan autentikasi GitHub agar setiap perubahan dari halaman admin langsung tersimpan sebagai commit di repository GitHub. Endpoint OAuth server sudah tersedia di `functions/api/auth.ts` dan `functions/api/callback.ts` yang otomatis dijalankan oleh Cloudflare Pages Functions secara gratis.
 
-### Langkah A — Buat GitHub OAuth App
+### Langkah A — Buka Pengaturan OAuth Apps di GitHub
 
-1. Buka GitHub → **Settings** (atau Settings Organisasi `pasaman-dev`) → **Developer settings** → **OAuth Apps** → **New OAuth App**.
-2. Isi form:
-   - **Application name**: `Pasamandev CMS`
-   - **Homepage URL**: `https://pasamandev.id` *(ganti sesuai domain Pages Anda)*
-   - **Authorization callback URL**: `https://pasamandev.id/api/callback`
-3. Klik **Register application**, lalu salin **Client ID** dan buat **Client Secret**.
+Pilih salah satu lokasi di bawah sesuai kepemilikan repository:
 
-### Langkah B — Isi Environment Variables di Cloudflare Pages
+- **Jika repo berada di Organisasi `pasaman-dev`** *(disarankan untuk tim)*:
+  1. Buka halaman organisasi di GitHub → **Settings**.
+  2. Di sidebar kiri bagian paling bawah, klik **Developer settings** → **OAuth Apps**.
+  3. Klik tombol **New Org OAuth App** (atau **Register an application**).
+- **Jika repo berada di akun pribadi Anda**:
+  1. Klik foto profil di pojok kanan atas GitHub → **Settings**.
+  2. Scroll ke bawah di sidebar kiri, klik **Developer settings**.
+  3. Pilih **OAuth Apps** → klik **New OAuth App** (atau **Register a new application**).
 
-1. Buka proyek di Cloudflare Pages → **Settings** → **Environment variables**.
-2. Tambahkan dua variabel berikut pada **Production** (dan **Preview** bila ingin menguji di branch preview):
-   - `GITHUB_CLIENT_ID` = `<Client ID dari GitHub>`
-   - `GITHUB_CLIENT_SECRET` = `<Client Secret dari GitHub>` *(centang Encrypt)*
-3. Lakukan **Retry deployment** (atau push commit baru) agar fungsi `/api/auth` dan `/api/callback` membaca variabel baru tersebut.
+> **Catatan:** Pastikan Anda memilih **OAuth Apps**, bukan *GitHub Apps*.
 
-### Langkah C — Sesuaikan `public/admin/config.yml`
+### Langkah B — Isi Form Pendaftaran OAuth App
 
-Pastikan nilai berikut di [public/admin/config.yml](../public/admin/config.yml) sesuai dengan lingkungan produksi Anda:
+Isi setiap kolom pada halaman **Register a new OAuth application** dengan teliti:
+
+| Kolom Form | Contoh Nilai (Custom Domain) | Contoh Nilai (Sementara `*.pages.dev`) |
+| --- | --- | --- |
+| **Application name** | `Pasamandev CMS` | `Pasamandev CMS (Staging)` |
+| **Homepage URL** | `https://pasamandev.id` | `https://pasamandev-landing-page.pages.dev` |
+| **Application description** | `CMS untuk portal Pasamandev` *(opsional)* | `CMS untuk portal Pasamandev` *(opsional)* |
+| **Authorization callback URL** | `https://pasamandev.id/api/callback` | `https://pasamandev-landing-page.pages.dev/api/callback` |
+
+Aturan penting untuk **Authorization callback URL**:
+- Harus sama persis dengan domain yang Anda buka di browser saat mengakses `/admin` (termasuk `https://` dan tanpa trailing slash `/` di akhir `/api/callback`).
+- Satu GitHub OAuth App hanya bisa memiliki **1 Authorization callback URL**. Jika Anda ingin punya staging (`*.pages.dev`) dan produksi (`https://pasamandev.id`) sekaligus, buatlah **2 OAuth App** terpisah di GitHub (satu untuk **Preview**, satu untuk **Production**).
+
+Klik **Register application**.
+
+### Langkah C — Ambil Client ID dan Buat Client Secret
+
+Setelah aplikasi terdaftar, GitHub akan membuka halaman detail aplikasi tersebut:
+
+1. **Salin Client ID**:
+   - Di bagian atas halaman, Anda langsung melihat **Client ID** (deretan karakter seperti `Ov23li...`). Simpan nilai ini.
+2. **Generate Client Secret**:
+   - Di bagian **Client secrets**, klik tombol **Generate a new client secret**.
+   - GitHub kemungkinan meminta verifikasi password/2FA (passkey/authenticator).
+   - Segera **salin dan simpan Client Secret** yang muncul ke tempat aman (atau langsung tempel ke Cloudflare Pages).
+   - **Penting:** GitHub hanya menampilkan nilai Client Secret **satu kali saja** saat baru dibuat. Jika halaman sudah ditutup sebelum disalin, Anda harus membuat secret baru lagi (**Generate a new client secret**).
+   - Jangan pernah menaruh `GITHUB_CLIENT_SECRET` di file repo Git atau di `public/admin/config.yml`.
+
+### Langkah D — Masukkan ke Environment Variables Cloudflare Pages
+
+1. Buka [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → pilih proyek Pages Anda.
+2. Masuk ke tab **Settings** → **Variables and Secrets** (atau **Environment variables**).
+3. Untuk environment **Production**, klik **Add** dan masukkan dua variabel berikut:
+   - Variable name: `GITHUB_CLIENT_ID` → Value: *tempel Client ID* → pilih type **Text** (atau **Secret**).
+   - Variable name: `GITHUB_CLIENT_SECRET` → Value: *tempel Client Secret* → pilih type **Secret** *(agar terenkripsi dan tidak tampil di log/dashboard)*.
+4. *(Opsional)* Jika Anda memakai branch preview (`*.pages.dev`), tambahkan juga variabel untuk environment **Preview** menggunakan Client ID & Secret dari OAuth App staging.
+5. **Wajib redeploy:** Masuk ke tab **Deployments** → klik ikon titik tiga (`⋮`) pada deployment terbaru → pilih **Retry deployment**. Environment variable pada Cloudflare Pages Functions hanya aktif setelah deployment dibangun ulang.
+
+### Langkah E — Sesuaikan `public/admin/config.yml`
+
+Pastikan konfigurasi di [public/admin/config.yml](../public/admin/config.yml) cocok dengan domain dan branch aktif Anda:
 
 ```yaml
 backend:
   name: github
   repo: pasaman-dev/company-profile
-  branch: main          # ganti ke main setelah branch pasamandev-v2 di-merge
+  branch: main          # gunakan pasamandev-v2 jika branch utama belum di-merge
   base_url: https://pasamandev.id
   auth_endpoint: api/auth
 ```
 
-Setelah itu buka `https://pasamandev.id/admin` → klik **Sign in with GitHub**. Setiap perubahan yang disimpan di `/admin` otomatis menjadi commit di GitHub dan langsung memicu deploy ulang di Cloudflare Pages.
+- Jika Anda masih menguji di URL `*.pages.dev`, sementara ubah `base_url` menjadi `https://<nama-proyek>.pages.dev` lalu commit & push.
+- Saat sudah pindah ke custom domain `https://pasamandev.id`, perbarui:
+  1. **Homepage URL** & **Authorization callback URL** di GitHub OAuth App menjadi `https://pasamandev.id` dan `https://pasamandev.id/api/callback`.
+  2. `base_url` di [public/admin/config.yml](../public/admin/config.yml) menjadi `https://pasamandev.id`.
+  3. `SITE_URL` di Cloudflare Pages Environment Variables menjadi `https://pasamandev.id`.
+
+Setelah semua terpasang, buka `https://pasamandev.id/admin` → klik **Sign in with GitHub** → klik **Authorize**.
 
 > **Catatan akses editor:** Siapa pun yang diberi akses **Write** pada repository `pasaman-dev/company-profile` di GitHub dapat login ke `/admin` dan mengelola konten.
+
+### Troubleshooting Login CMS
+
+| Gejala / Pesan Error | Penyebab | Solusi |
+| --- | --- | --- |
+| `redirect_uri_mismatch` dari GitHub | Domain di browser tidak sama persis dengan **Authorization callback URL** di GitHub OAuth App | Pastikan callback URL di GitHub tertulis persis `https://<domain-anda>/api/callback` dan `base_url` di `config.yml` memakai domain yang sama |
+| `Missing GITHUB_CLIENT_ID environment variable` | Variabel belum diisi di Cloudflare Pages atau belum redeploy setelah menambahkan variabel | Isi `GITHUB_CLIENT_ID` & `GITHUB_CLIENT_SECRET` di **Production**, lalu jalankan **Retry deployment** |
+| `State OAuth tidak valid atau kedaluwarsa` | Cookie `oauth_state` diblokir atau jeda login lebih dari 10 menit | Pastikan situs dibuka lewat `https://`, izinkan cookie untuk domain sendiri, lalu ulangi login dari `/admin` |
+| Berhasil login, tapi gagal menyimpan perubahan | Akun GitHub yang login belum punya hak akses **Write** ke repo | Tambahkan akun tersebut sebagai collaborator dengan role **Write** di repo GitHub `pasaman-dev/company-profile` |
 
 ---
 
