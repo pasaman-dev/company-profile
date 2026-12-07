@@ -1,28 +1,35 @@
-# 02 — Deploy ke Cloudflare Pages & Setup Login CMS
+# 02 — Deploy ke Cloudflare (Workers & Pages) & Setup Login CMS
 
-Dengan arsitektur ini, Anda **tidak perlu** menyewa atau membebani VPS Dokploy untuk website company profile. Setiap kali ada `git push` atau perubahan konten dari `/admin`, Cloudflare Pages otomatis mem-build ulang dan menayangkannya ke CDN global.
+Dengan arsitektur ini, Anda **tidak perlu** menyewa atau membebani VPS Dokploy untuk website company profile. Setiap kali ada `git push` atau perubahan konten dari `/admin`, Cloudflare otomatis mem-build ulang dan menayangkannya ke CDN global.
 
 ---
 
-## 1. Deploy Situs ke Cloudflare Pages
+## 1. Deploy Situs di Cloudflare
 
-1. Buka [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → tab **Pages** → **Connect to Git**.
-2. Pilih repository GitHub `pasaman-dev/company-profile`.
-3. Pilih branch produksi (misalnya `main`, atau `pasamandev-v2` jika belum di-merge).
-4. Isi pengaturan build:
-   - **Framework preset**: `Astro`
+Dashboard Cloudflare terbaru menggunakan **Cloudflare Workers (Workers Builds)** secara default saat membuat project dari Git. Proyek ini sudah dikonfigurasi di [wrangler.toml](../wrangler.toml) dan [worker/index.ts](../worker/index.ts) agar `npx wrangler deploy` langsung berjalan mulus.
+
+### Opsi Utama: Cloudflare Workers (Workers Builds)
+
+1. Buka [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Import a repository** (GitHub).
+2. Pilih repository `pasaman-dev/company-profile` dan branch produksi (`main`).
+3. Isi pengaturan build:
    - **Build command**: `npm run build`
-   - **Build output directory**: `dist`
-5. Tambahkan environment variable (opsional jika sudah memakai custom domain):
-   - `SITE_URL` = `https://pasamandev.id` (sesuaikan dengan domain Anda).
-6. Klik **Save and Deploy**. Dalam ~1 menit situs sudah live di `https://<nama-proyek>.pages.dev`.
-7. Pasang **Custom Domain** di menu **Custom domains** pada proyek Pages tersebut (otomatis mendapat SSL).
+   - **Deploy command**: `npx wrangler deploy`
+4. *(Opsional)* Tambahkan Build environment variable `SITE_URL` = `https://pasamandev.id`.
+5. Klik **Deploy**. Setelah selesai, situs aktif di `https://pasamandev-landing-page.<subdomain>.workers.dev` dan Anda bisa menambahkan **Custom Domain** pada menu **Settings → Domains & Routes**.
+
+### Alternatif: Cloudflare Pages (Klasik)
+
+Jika Anda secara khusus membuat proyek bertipe **Pages** (tab *Looking to deploy Pages?*):
+- **Build command**: `npm run build`
+- **Build output directory**: `dist`
+- **Deploy command** *(jika menggunakan CLI/Git action)*: `npx wrangler pages deploy dist` (bukan `wrangler deploy`). Endpoint OAuth di folder `functions/api/` otomatis aktif di Pages.
 
 ---
 
 ## 2. Panduan Lengkap Membuat GitHub Client ID & Client Secret untuk Login CMS (`/admin`)
 
-Sveltia CMS di `/admin` menggunakan autentikasi GitHub agar setiap perubahan dari halaman admin langsung tersimpan sebagai commit di repository GitHub. Endpoint OAuth server sudah tersedia di `functions/api/auth.ts` dan `functions/api/callback.ts` yang otomatis dijalankan oleh Cloudflare Pages Functions secara gratis.
+Sveltia CMS di `/admin` menggunakan autentikasi GitHub agar setiap perubahan dari halaman admin langsung tersimpan sebagai commit di repository GitHub. Endpoint OAuth `/api/auth` dan `/api/callback` sudah tersedia (melalui [worker/index.ts](../worker/index.ts) untuk Cloudflare Workers, maupun [functions/api/auth.ts](../functions/api/auth.ts) & [functions/api/callback.ts](../functions/api/callback.ts) untuk Cloudflare Pages).
 
 ### Langkah A — Buka Pengaturan OAuth Apps di GitHub
 
@@ -69,15 +76,15 @@ Setelah aplikasi terdaftar, GitHub akan membuka halaman detail aplikasi tersebut
    - **Penting:** GitHub hanya menampilkan nilai Client Secret **satu kali saja** saat baru dibuat. Jika halaman sudah ditutup sebelum disalin, Anda harus membuat secret baru lagi (**Generate a new client secret**).
    - Jangan pernah menaruh `GITHUB_CLIENT_SECRET` di file repo Git atau di `public/admin/config.yml`.
 
-### Langkah D — Masukkan ke Environment Variables Cloudflare Pages
+### Langkah D — Masukkan ke Environment Variables Cloudflare
 
-1. Buka [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → pilih proyek Pages Anda.
-2. Masuk ke tab **Settings** → **Variables and Secrets** (atau **Environment variables**).
-3. Untuk environment **Production**, klik **Add** dan masukkan dua variabel berikut:
+1. Buka [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → pilih proyek Anda.
+2. Masuk ke **Settings** → **Variables and Secrets** (atau **Environment variables**).
+3. Tambahkan dua variabel berikut pada environment **Production** (jika memakai Cloudflare Workers, bagian ini berada pada **Runtime** variables & secrets):
    - Variable name: `GITHUB_CLIENT_ID` → Value: *tempel Client ID* → pilih type **Text** (atau **Secret**).
    - Variable name: `GITHUB_CLIENT_SECRET` → Value: *tempel Client Secret* → pilih type **Secret** *(agar terenkripsi dan tidak tampil di log/dashboard)*.
-4. *(Opsional)* Jika Anda memakai branch preview (`*.pages.dev`), tambahkan juga variabel untuk environment **Preview** menggunakan Client ID & Secret dari OAuth App staging.
-5. **Wajib redeploy:** Masuk ke tab **Deployments** → klik ikon titik tiga (`⋮`) pada deployment terbaru → pilih **Retry deployment**. Environment variable pada Cloudflare Pages Functions hanya aktif setelah deployment dibangun ulang.
+4. *(Opsional)* Jika Anda memakai domain/branch preview (`*.pages.dev` atau preview URL), tambahkan juga variabel untuk **Preview** menggunakan Client ID & Secret dari OAuth App staging.
+5. **Wajib redeploy:** Masuk ke tab **Deployments** → klik **Retry deployment** (atau push commit baru) agar Worker/Pages Functions membaca variabel terbaru.
 
 ### Langkah E — Sesuaikan `public/admin/config.yml`
 

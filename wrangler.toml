@@ -1,3 +1,9 @@
 name = "pasamandev-landing-page"
-pages_build_output_dir = "dist"
+main = "worker/index.ts"
 compatibility_date = "2025-12-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = ["/api/*"]
