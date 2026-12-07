@@ -1,0 +1,15 @@
+{
+  "id": "lubuk-sikaping",
+  "key": "lubukSikaping",
+  "order": 9,
+  "name": "Lubuk Sikaping",
+  "lat": 0.153,
+  "lon": 100.127,
+  "center": "Lubuk Sikaping",
+  "desc": "Ibu kota Kabupaten Pasaman dan pusat pemerintahan daerah.",
+  "spots": [
+    "Pusat pemerintahan kabupaten",
+    "RSUD Tuanku Imam Bonjol",
+    "Ikan Larangan Gelora"
+  ]
+}

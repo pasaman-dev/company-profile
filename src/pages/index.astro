@@ -1,0 +1,1231 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DoorIcon from '../components/DoorIcon.astro';
+import { COUNTY_OUTLINE_PATH, KECAMATAN_GEOMETRY, TOPO_PATH } from '../data/pasaman-map';
+import { PROJECT_STATUS_LABELS } from '../data/labels';
+
+const settingsEntry = await getEntry('settings', 'settings');
+const settings = settingsEntry!.data;
+
+const factsEntry = await getEntry('facts', 'facts');
+const facts = factsEntry!.data;
+
+const doorEntries = (await getCollection('doors')).sort((a, b) => a.data.order - b.data.order);
+const kecEntries = (await getCollection('kecamatan')).sort((a, b) => a.data.order - b.data.order);
+const featuredProjects = (await getCollection('projects'))
+  .filter((p) => p.data.featured)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 4);
+
+const kecById = new Map(kecEntries.map((k) => [k.data.id, k.data]));
+
+interface HereItem {
+  t: string;
+  kind: string;
+  cat: 'layanan' | 'wisata';
+  dot: string;
+}
+
+const hereMap: Record<string, HereItem[]> = {};
+for (const door of doorEntries) {
+  const d = door.data;
+  for (const it of d.items) {
+    if (!it.kecamatan) continue;
+    const cat = d.id === 'wisata' ? 'wisata' : 'layanan';
+    const dot = cat === 'wisata' ? 'var(--orange)' : 'var(--teal)';
+    (hereMap[it.kecamatan] = hereMap[it.kecamatan] || []).push({
+      t: it.title,
+      kind: d.title,
+      cat,
+      dot,
+    });
+  }
+}
+
+const initialDoor = doorEntries[0].data;
+const initialKecId = 'bonjol';
+const initialKec = kecById.get(initialKecId) ?? kecEntries[0].data;
+const initialGeo = KECAMATAN_GEOMETRY.find((g) => g.id === initialKec.id) ?? KECAMATAN_GEOMETRY[0];
+const initialPinCount = (hereMap[initialGeo.id] || []).length;
+const initialPinH = initialPinCount ? 70 + initialPinCount * 46 : 0;
+const initialSelZ = initialPinH ? initialPinH + 80 : 60;
+
+const formatCoord = (lat: number, lon: number) => {
+  const fmt = (v: number) => Math.abs(v).toFixed(3).replace('.', ',') + '°';
+  return `${fmt(lat)} ${lat >= 0 ? 'LU' : 'LS'}, ${fmt(lon)} BT`;
+};
+
+const initialHere =
+  hereMap[initialKec.id] ||
+  initialKec.spots.map((s) => ({ t: s, kind: 'Sorotan', cat: 'wisata' as const, dot: 'var(--orange)' }));
+
+const isExternal = (url: string) => url.startsWith('http');
+
+const clientPayload = {
+  doors: doorEntries.map((d) => d.data),
+  kecamatan: kecEntries.map((k) => k.data),
+  mapGeo: KECAMATAN_GEOMETRY.map((g) => ({
+    id: g.id,
+    path: g.path,
+    pinX: g.pinX,
+    pinY: g.pinY,
+  })),
+  suggestUrl: settings.suggest_url,
+};
+---
+
+<BaseLayout>
+  <section id="beranda" class="hero">
+    <svg class="topo" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <path d={TOPO_PATH} style="fill: none; stroke: var(--topo); stroke-width: 1.2" />
+    </svg>
+
+    <div class="wrap" style="position: relative">
+      <div class="stage">
+        <h1 class="word fade d1">{settings.site_name}</h1>
+        <img
+          class="door door-l"
+          src="/images/brand/door-left.png"
+          alt=""
+          width="200"
+          height="218"
+          fetchpriority="high"
+        />
+        <img
+          class="door door-r"
+          src="/images/brand/door-right.png"
+          alt=""
+          width="200"
+          height="218"
+          fetchpriority="high"
+        />
+      </div>
+
+      <p class="tagline fade d2">{settings.tagline}</p>
+      <p class="sub fade d3">{settings.subtitle}</p>
+
+      <div class="fade d4">
+        <form class="search" role="search" data-search-form>
+          <svg
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            style="flex: none; color: var(--soft)"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <label
+            for="q"
+            style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"
+          >
+            Cari di Pasaman
+          </label>
+          <input
+            id="q"
+            type="search"
+            autocomplete="off"
+            placeholder="Coba: paspor, rumah sakit, air panas"
+            data-search-input
+          />
+          <button
+            type="submit"
+            class="btn"
+            style="flex: none; min-height: 44px; padding: 0 20px; font-size: 15px; background: var(--teal); color: #FFFFFF"
+          >
+            Cari
+          </button>
+        </form>
+
+        <div class="results" role="region" aria-live="polite" aria-label="Hasil pencarian" data-search-results hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="butuh" class="sec" style="padding-top: 12px">
+    <div class="wrap">
+      <h2 class="h2">Butuh apa hari ini?</h2>
+      <p class="lead">Pilih kategori layanan atau destinasi di bawah untuk langsung melihat daftar tautan resminya.</p>
+
+      <div class="dir-shell">
+        <div class="dir-tabs" role="tablist" aria-label="Kategori informasi Pasaman">
+          {
+            doorEntries.map((entry) => {
+              const d = entry.data;
+              const active = d.id === initialDoor.id;
+              return (
+                <button
+                  type="button"
+                  id={`tab-${d.id}`}
+                  role="tab"
+                  class="dir-tab"
+                  data-door-btn={d.id}
+                  aria-selected={active ? 'true' : 'false'}
+                  aria-controls="panel"
+                  tabindex={active ? 0 : -1}
+                >
+                  <span class="dir-tab-icon">
+                    <DoorIcon icon={d.icon} />
+                  </span>
+                  <span class="dir-tab-body">
+                    <span class="dir-tab-title">{d.title}</span>
+                    <span class="dir-tab-line">{d.line}</span>
+                  </span>
+                  <span class="dir-tab-count">{d.items.length}</span>
+                </button>
+              );
+            })
+          }
+        </div>
+
+        <div
+          id="panel"
+          class="panel"
+          role="tabpanel"
+          aria-labelledby={`tab-${initialDoor.id}`}
+          data-door-panel
+        >
+          <div class="panel-head">
+            <div style="max-width: 52ch">
+              <h3
+                style="margin: 0; font-size: clamp(24px, 3vw, 30px); line-height: 1.15; font-weight: 800; letter-spacing: -0.025em"
+                data-panel-title
+              >
+                {initialDoor.title}
+              </h3>
+              <p style="margin: 8px 0 0; font-size: 16px; color: var(--soft)" data-panel-intro>
+                {initialDoor.intro}
+              </p>
+            </div>
+            <span class="panel-badge" data-panel-count>{initialDoor.items.length} informasi</span>
+          </div>
+
+          <div class="items" data-panel-items>
+            {
+              initialDoor.items.map((it) => {
+                const kecName = it.kecamatan ? kecById.get(it.kecamatan)?.name ?? it.kecamatan : '';
+                return (
+                  <div class="item">
+                    <span style="font-size: 18px; font-weight: 700; letter-spacing: -0.01em">{it.title}</span>
+                    <span style="font-size: 15px; color: var(--soft)">{it.description}</span>
+                    <span class="acts">
+                      {it.tel && (
+                        <a class="act act-call" href={`tel:${it.tel}`}>
+                          Telepon {it.tel}
+                        </a>
+                      )}
+                      {it.url && (
+                        <a class="act" href={it.url} target="_blank" rel="noopener noreferrer">
+                          Buka {it.domain || it.url}
+                          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M7 17L17 7M8 7h9v9" />
+                          </svg>
+                        </a>
+                      )}
+                      {it.kecamatan && (
+                        <a class="act" href="#peta" data-jump-kec={it.kecamatan}>
+                          Lihat di peta: {kecName}
+                        </a>
+                      )}
+                    </span>
+                  </div>
+                );
+              })
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section
+    id="peta"
+    class="sec"
+    style="background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)"
+  >
+    <div class="wrap">
+      <h2 class="h2">Jelajahi 12 kecamatan</h2>
+      <p class="lead">
+        Ketuk kecamatan untuk melihat apa saja yang ada di sana. Pilar menandai jumlah layanan dan tempat wisata, dinding oranye adalah garis khatulistiwa.
+      </p>
+
+      <div class="mapgrid" style="margin-top: 28px">
+        <div>
+          <div class="layers" role="group" aria-label="Lapisan peta">
+            <button type="button" class="layer" data-layer-btn="semua" aria-pressed="true">Semua</button>
+            <button type="button" class="layer" data-layer-btn="layanan" aria-pressed="false">Layanan</button>
+            <button type="button" class="layer" data-layer-btn="wisata" aria-pressed="false">Wisata</button>
+          </div>
+
+          <div class="m3d" data-m3d style="margin-top: 14px">
+            <div
+              class="scene"
+              data-map-scene
+              style="transform: translate(-50%, -50%) scale(var(--s)) rotateX(0deg) rotateZ(0deg)"
+            >
+              <svg class="slab" aria-hidden="true" viewBox="0 0 560 907" style="transform: translateZ(-34px)">
+                <path d={COUNTY_OUTLINE_PATH} style="fill: var(--slab-shadow); filter: blur(10px)" />
+              </svg>
+              {
+                [-24, -20].map((z) => (
+                  <svg class="slab" aria-hidden="true" viewBox="0 0 560 907" style={`transform: translateZ(${z}px)`}>
+                    <path d={COUNTY_OUTLINE_PATH} style="fill: var(--slab-base)" />
+                  </svg>
+                ))
+              }
+              {
+                [-16, -12.8, -9.6, -6.4, -3.2].map((z) => (
+                  <svg class="slab" aria-hidden="true" viewBox="0 0 560 907" style={`transform: translateZ(${z}px)`}>
+                    <path d={COUNTY_OUTLINE_PATH} style="fill: var(--slab-side)" />
+                  </svg>
+                ))
+              }
+
+              <svg
+                class="slab"
+                viewBox="0 0 560 907"
+                role="img"
+                aria-label="Peta 3D Kabupaten Pasaman: 12 kecamatan dan garis khatulistiwa di Bonjol"
+              >
+                {
+                  KECAMATAN_GEOMETRY.map((geo) => {
+                    const selected = geo.id === initialKec.id;
+                    return (
+                      <path
+                        d={geo.path}
+                        data-map-kec={geo.id}
+                        tabindex="0"
+                        role="button"
+                        aria-label={`Pilih Kecamatan ${geo.name}`}
+                        style={`cursor: pointer; fill: ${selected ? 'var(--teal-soft)' : 'var(--mist)'}; stroke: var(--map-edge); stroke-width: 1.6; stroke-linejoin: round`}
+                      />
+                    );
+                  })
+                }
+                <line
+                  x1="-20"
+                  x2="590"
+                  y1="796.0"
+                  y2="796.0"
+                  style="stroke: var(--orange); stroke-width: 2.5; stroke-dasharray: 10 7; pointer-events: none"
+                />
+                {
+                  KECAMATAN_GEOMETRY.map((geo) => (
+                    <text
+                      class="lbl3d"
+                      x={geo.labelX}
+                      y={geo.labelY}
+                      text-anchor="middle"
+                      font-size="15"
+                      font-weight="700"
+                      style="fill: var(--ink); opacity: 0.55; pointer-events: none"
+                    >
+                      {geo.shortLabel}
+                    </text>
+                  ))
+                }
+              </svg>
+
+              {
+                [4, 8, 12, 16].map((z) => (
+                  <svg
+                    class="slab"
+                    aria-hidden="true"
+                    viewBox="0 0 560 907"
+                    style={`transform: translateZ(${z}px); pointer-events: none`}
+                  >
+                    <path data-lift-path d={initialGeo.path} style="fill: var(--lift-side)" />
+                  </svg>
+                ))
+              }
+              <svg
+                class="slab"
+                aria-hidden="true"
+                viewBox="0 0 560 907"
+                style="transform: translateZ(20px); pointer-events: none"
+              >
+                <path
+                  data-lift-path
+                  d={initialGeo.path}
+                  style="fill: var(--teal); stroke: #FFFFFF; stroke-width: 1.6; stroke-linejoin: round"
+                />
+              </svg>
+
+              <div class="eqwall" aria-hidden="true" data-eqwall style="top: 750.0px; opacity: 0">
+                <span>0° khatulistiwa</span>
+              </div>
+
+              {
+                KECAMATAN_GEOMETRY.map((geo) => {
+                  const list = hereMap[geo.id] || [];
+                  const count = list.length;
+                  const h = count ? 70 + count * 46 : 0;
+                  const top = geo.pinY - h;
+                  const z = h + 8;
+                  return (
+                    <>
+                      <div
+                        aria-hidden="true"
+                        class="disc"
+                        data-pin-disc={geo.id}
+                        style={`left: ${geo.pinX}px; top: ${geo.pinY}px; background: rgba(22, 36, 30, 0.28); opacity: ${count ? 1 : 0}`}
+                      />
+                      <div
+                        aria-hidden="true"
+                        class="beam"
+                        data-pin-beam={geo.id}
+                        style={`left: ${geo.pinX}px; top: ${top}px; height: ${h}px; background: linear-gradient(to top, rgba(22, 36, 30, 0.95), rgba(22, 36, 30, 0.55) 60%, rgba(22, 36, 30, 0)); opacity: 0; transform: rotateZ(0deg) rotateX(-90deg)`}
+                      />
+                      <button
+                        type="button"
+                        class="bb bb-pin"
+                        data-map-pin={geo.id}
+                        aria-label={`${geo.name}: ${count} informasi`}
+                        style={`opacity: ${count ? 1 : 0}; pointer-events: ${count ? 'auto' : 'none'}; background: #16241E; transform: translate3d(${geo.pinX}px, ${geo.pinY}px, ${z}px) rotateZ(0deg) rotateX(0deg) translate(-50%, -100%)`}
+                      >
+                        {count}
+                      </button>
+                    </>
+                  );
+                })
+              }
+
+              <div
+                class="bb bb-sel"
+                aria-hidden="true"
+                data-sel-bb
+                style={`transform: translate3d(${initialGeo.pinX}px, ${initialGeo.pinY}px, ${initialSelZ}px) rotateZ(0deg) rotateX(0deg) translate(-50%, -100%)`}
+              >
+                {initialKec.name}
+              </div>
+            </div>
+
+            <div class="ctl-row">
+              <span class="hint">Geser untuk memutar</span>
+              <span style="display: flex; gap: 6px">
+                <button type="button" class="ctl" data-rot-l aria-label="Putar peta ke kiri">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 3-6.7" />
+                    <path d="M3 4v5h5" />
+                  </svg>
+                </button>
+                <button type="button" class="ctl" data-rot-r aria-label="Putar peta ke kanan">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 1 1-3-6.7" />
+                    <path d="M21 4v5h-5" />
+                  </svg>
+                </button>
+                <button type="button" class="ctl ctl-wide" data-toggle-view aria-pressed="false">
+                  Tampak atas
+                </button>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 18px">
+          <div class="kecrow" role="group" aria-label="Pilih kecamatan">
+            {
+              kecEntries.map((entry) => {
+                const k = entry.data;
+                const active = k.id === initialKec.id;
+                return (
+                  <button
+                    type="button"
+                    class="kec"
+                    data-kec-btn={k.id}
+                    aria-pressed={active ? 'true' : 'false'}
+                  >
+                    {k.name}
+                  </button>
+                );
+              })
+            }
+          </div>
+
+          <div class="sheet" aria-live="polite">
+            <p style="margin: 0; font-size: 14px; font-weight: 600; color: var(--soft)">Kecamatan</p>
+            <h3
+              style="margin: 2px 0 0; font-size: 32px; line-height: 1.1; font-weight: 800; letter-spacing: -0.025em"
+              data-kec-name
+            >
+              {initialKec.name}
+            </h3>
+            <p
+              style="margin: 6px 0 0; font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums"
+              data-kec-coord
+            >
+              {formatCoord(initialKec.lat, initialKec.lon)}
+              {initialKec.center ? `, pusat di ${initialKec.center}` : ''}
+            </p>
+            <p style="margin: 14px 0 0; font-size: 16px" data-kec-desc>{initialKec.desc}</p>
+
+            <div data-kec-here-wrap hidden={initialHere.length === 0}>
+              <p style="margin: 18px 0 0; font-size: 14px; font-weight: 700">Di kecamatan ini</p>
+              <ul style="margin: 6px 0 0; padding: 0; list-style: none" data-kec-here>
+                {
+                  initialHere.map((h) => (
+                    <li style="display: flex; align-items: baseline; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line)">
+                      <span aria-hidden="true" style={`width: 10px; height: 10px; flex: none; border-radius: 999px; background: ${h.dot}`} />
+                      <span style="flex: 1">
+                        <span style="display: block; font-size: 16px; font-weight: 700">{h.t}</span>
+                        <span style="display: block; font-size: 13px; color: var(--soft)">{h.kind}</span>
+                      </span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+
+            <a
+              href={settings.suggest_url}
+              target={isExternal(settings.suggest_url) ? '_blank' : undefined}
+              rel={isExternal(settings.suggest_url) ? 'noopener noreferrer' : undefined}
+              style="display: inline-block; margin-top: 16px; padding: 10px 0; font-size: 15px; font-weight: 700; color: var(--teal)"
+            >
+              Tahu tempat lain di sini? Usulkan
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="kenali" class="sec">
+    <div class="wrap">
+      <h2 class="h2">{facts.heading}</h2>
+      <p class="lead">{facts.lead}</p>
+      <div class="story" style="margin-top: 28px">
+        {
+          facts.items.map((fact) => (
+            <div class="fact">
+              <p class="fact-big" style="margin: 0">{fact.value}</p>
+              <p style="margin: 12px 0 0; font-size: 15px; color: var(--soft)">{fact.description}</p>
+            </div>
+          ))
+        }
+      </div>
+      <p style="margin: 22px 0 0; font-size: 13px; color: var(--soft)">{facts.source}</p>
+    </div>
+  </section>
+
+  <section id="komunitas" class="band sec">
+    <div class="wrap cgrid">
+      <div>
+        <img
+          src="/images/brand/logo-white.png"
+          alt=""
+          width="40"
+          height="43"
+          style="width: 40px; height: 43px; object-fit: contain"
+        />
+        <h2 class="h2" style="margin-top: 20px">{settings.community_heading}</h2>
+        <p style="margin: 16px 0 0; max-width: 46ch; font-size: 17px; color: #C9D2CC">
+          {settings.community_description}
+        </p>
+
+        <div id="gabung" style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px">
+          <a
+            href={settings.join_url}
+            class="btn"
+            target={isExternal(settings.join_url) ? '_blank' : undefined}
+            rel={isExternal(settings.join_url) ? 'noopener noreferrer' : undefined}
+            style="background: var(--orange); color: #1B0E05"
+          >
+            Gabung komunitas
+          </a>
+          <a
+            href={settings.suggest_url}
+            class="btn"
+            target={isExternal(settings.suggest_url) ? '_blank' : undefined}
+            rel={isExternal(settings.suggest_url) ? 'noopener noreferrer' : undefined}
+            style="border: 1px solid rgba(238, 241, 228, 0.4)"
+          >
+            Usulkan informasi
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px">
+          <p style="margin: 0; font-size: 15px; font-weight: 700">Yang sedang kami bangun</p>
+          <a href="/project" style="font-size: 14px; font-weight: 600; color: #F2A06D; text-decoration: none">
+            Semua project
+          </a>
+        </div>
+
+        <div class="projects">
+          {
+            featuredProjects.map((project) => (
+              <a class="proj" href={`/project/${project.id}`}>
+                <span>
+                  <span class="proj-title" style="display: block; font-size: 18px; font-weight: 700">
+                    {project.data.title}
+                  </span>
+                  <span style="display: block; font-size: 15px; color: #B7C2BB">
+                    {project.data.excerpt}
+                  </span>
+                </span>
+                <span style="font-size: 14px; font-weight: 700; color: #F2A06D">
+                  {PROJECT_STATUS_LABELS[project.data.status] ?? project.data.status}
+                </span>
+              </a>
+            ))
+          }
+        </div>
+
+        <div style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; font-weight: 600">
+          <a href="/artikel" style="color: #C9D2CC; text-decoration: none">Baca artikel komunitas</a>
+          <a href="/galeri" style="color: #C9D2CC; text-decoration: none">Lihat galeri kegiatan</a>
+        </div>
+
+        <p style="margin: 28px 0 10px; font-size: 15px; font-weight: 700">Kanal komunitas</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          {
+            settings.socials.map((soc) => (
+              <a
+                href={soc.url}
+                target={isExternal(soc.url) ? '_blank' : undefined}
+                rel={isExternal(soc.url) ? 'noopener noreferrer' : undefined}
+                style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(238, 241, 228, 0.3); text-decoration: none; font-size: 15px; font-weight: 600"
+              >
+                {soc.name}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="pintu-data" set:html={JSON.stringify(clientPayload)} />
+
+  <script>
+    interface DoorItem {
+      title: string;
+      description: string;
+      url?: string;
+      domain?: string;
+      tel?: string;
+      kecamatan?: string;
+    }
+    interface Door {
+      id: string;
+      title: string;
+      intro: string;
+      items: DoorItem[];
+    }
+    interface Kecamatan {
+      id: string;
+      key: string;
+      name: string;
+      lat: number;
+      lon: number;
+      center: string;
+      desc: string;
+      spots: string[];
+    }
+    interface HereEntry {
+      t: string;
+      kind: string;
+      cat: 'layanan' | 'wisata';
+      dot: string;
+    }
+
+    const dataEl = document.getElementById('pintu-data');
+    if (dataEl?.textContent) {
+      const payload = JSON.parse(dataEl.textContent) as {
+        doors: Door[];
+        kecamatan: Kecamatan[];
+        mapGeo: { id: string; path: string; pinX: number; pinY: number }[];
+        suggestUrl: string;
+      };
+
+      const kecNameMap: Record<string, string> = {};
+      const kecObjMap: Record<string, Kecamatan> = {};
+      const geoMap: Record<string, { id: string; path: string; pinX: number; pinY: number }> = {};
+      for (const k of payload.kecamatan) {
+        kecNameMap[k.id] = k.name;
+        kecObjMap[k.id] = k;
+      }
+      for (const g of payload.mapGeo) {
+        geoMap[g.id] = g;
+      }
+
+      const here: Record<string, HereEntry[]> = {};
+      for (const d of payload.doors) {
+        for (const it of d.items) {
+          if (!it.kecamatan) continue;
+          const cat: 'layanan' | 'wisata' = d.id === 'wisata' ? 'wisata' : 'layanan';
+          (here[it.kecamatan] = here[it.kecamatan] || []).push({
+            t: it.title,
+            kind: d.title,
+            cat,
+            dot: cat === 'wisata' ? 'var(--orange)' : 'var(--teal)',
+          });
+        }
+      }
+
+      let activeLayer: 'semua' | 'layanan' | 'wisata' = 'semua';
+      let activeKecId = 'bonjol';
+      let rx = 0;
+      let rz = 0;
+      let moved = false;
+      const pinHeights: Record<string, number> = {};
+
+      const doorBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-door-btn]'));
+      const panelEl = document.querySelector<HTMLElement>('[data-door-panel]');
+      const panelCountEl = document.querySelector<HTMLElement>('[data-panel-count]');
+      const panelTitleEl = document.querySelector<HTMLElement>('[data-panel-title]');
+      const panelIntroEl = document.querySelector<HTMLElement>('[data-panel-intro]');
+      const panelItemsEl = document.querySelector<HTMLElement>('[data-panel-items]');
+
+      const createExternalIcon = () => {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('width', '14');
+        svg.setAttribute('height', '14');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', 'M7 17L17 7M8 7h9v9');
+        svg.appendChild(path);
+        return svg;
+      };
+
+      const renderDoor = (doorId: string, focusTab = false) => {
+        const door = payload.doors.find((d) => d.id === doorId) || payload.doors[0];
+        if (!door || !panelEl || !panelCountEl || !panelTitleEl || !panelIntroEl || !panelItemsEl) return;
+
+        for (const btn of doorBtns) {
+          const isCurrent = btn.dataset.doorBtn === door.id;
+          btn.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+          btn.tabIndex = isCurrent ? 0 : -1;
+          if (isCurrent && focusTab) btn.focus();
+        }
+
+        panelEl.setAttribute('aria-labelledby', `tab-${door.id}`);
+        panelEl.classList.remove('is-swapping');
+        void panelEl.offsetWidth;
+        panelEl.classList.add('is-swapping');
+
+        panelCountEl.textContent = `${door.items.length} informasi`;
+        panelTitleEl.textContent = door.title;
+        panelIntroEl.textContent = door.intro;
+
+        const fragment = document.createDocumentFragment();
+        for (const it of door.items) {
+          const itemDiv = document.createElement('div');
+          itemDiv.className = 'item';
+
+          const titleSpan = document.createElement('span');
+          titleSpan.style.cssText = 'font-size: 18px; font-weight: 700; letter-spacing: -0.01em';
+          titleSpan.textContent = it.title;
+          itemDiv.appendChild(titleSpan);
+
+          const descSpan = document.createElement('span');
+          descSpan.style.cssText = 'font-size: 15px; color: var(--soft)';
+          descSpan.textContent = it.description;
+          itemDiv.appendChild(descSpan);
+
+          const actsSpan = document.createElement('span');
+          actsSpan.className = 'acts';
+
+          if (it.tel) {
+            const telLink = document.createElement('a');
+            telLink.className = 'act act-call';
+            telLink.href = `tel:${it.tel}`;
+            telLink.textContent = `Telepon ${it.tel}`;
+            actsSpan.appendChild(telLink);
+          }
+
+          if (it.url) {
+            const extLink = document.createElement('a');
+            extLink.className = 'act';
+            extLink.href = it.url;
+            extLink.target = '_blank';
+            extLink.rel = 'noopener noreferrer';
+            extLink.textContent = `Buka ${it.domain || it.url}`;
+            extLink.appendChild(createExternalIcon());
+            actsSpan.appendChild(extLink);
+          }
+
+          if (it.kecamatan) {
+            const kecLink = document.createElement('a');
+            kecLink.className = 'act';
+            kecLink.href = '#peta';
+            kecLink.textContent = `Lihat di peta: ${kecNameMap[it.kecamatan] || it.kecamatan}`;
+            const targetKec = it.kecamatan;
+            kecLink.addEventListener('click', () => selectKec(targetKec));
+            actsSpan.appendChild(kecLink);
+          }
+
+          itemDiv.appendChild(actsSpan);
+          fragment.appendChild(itemDiv);
+        }
+
+        panelItemsEl.replaceChildren(fragment);
+      };
+
+      doorBtns.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.doorBtn) renderDoor(btn.dataset.doorBtn);
+        });
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            const next = doorBtns[(idx + 1) % doorBtns.length];
+            if (next?.dataset.doorBtn) renderDoor(next.dataset.doorBtn, true);
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const prev = doorBtns[(idx - 1 + doorBtns.length) % doorBtns.length];
+            if (prev?.dataset.doorBtn) renderDoor(prev.dataset.doorBtn, true);
+          }
+        });
+      });
+
+      document.querySelectorAll<HTMLElement>('[data-jump-kec]').forEach((el) => {
+        el.addEventListener('click', () => {
+          if (el.dataset.jumpKec) selectKec(el.dataset.jumpKec);
+        });
+      });
+
+      const m3dEl = document.querySelector<HTMLElement>('[data-m3d]');
+      const sceneEl = document.querySelector<HTMLElement>('[data-map-scene]');
+      const eqWallEl = document.querySelector<HTMLElement>('[data-eqwall]');
+      const selBbEl = document.querySelector<HTMLElement>('[data-sel-bb]');
+      const liftPaths = document.querySelectorAll<SVGPathElement>('[data-lift-path]');
+      const mapPaths = document.querySelectorAll<SVGPathElement>('[data-map-kec]');
+      const kecBtns = document.querySelectorAll<HTMLButtonElement>('[data-kec-btn]');
+      const layerBtns = document.querySelectorAll<HTMLButtonElement>('[data-layer-btn]');
+      const pinBeams = document.querySelectorAll<HTMLElement>('[data-pin-beam]');
+      const mapPins = document.querySelectorAll<HTMLButtonElement>('[data-map-pin]');
+      const rotLBtn = document.querySelector<HTMLButtonElement>('[data-rot-l]');
+      const rotRBtn = document.querySelector<HTMLButtonElement>('[data-rot-r]');
+      const toggleViewBtn = document.querySelector<HTMLButtonElement>('[data-toggle-view]');
+
+      const kecNameEl = document.querySelector<HTMLElement>('[data-kec-name]');
+      const kecCoordEl = document.querySelector<HTMLElement>('[data-kec-coord]');
+      const kecDescEl = document.querySelector<HTMLElement>('[data-kec-desc]');
+      const kecHereWrap = document.querySelector<HTMLElement>('[data-kec-here-wrap]');
+      const kecHereList = document.querySelector<HTMLUListElement>('[data-kec-here]');
+
+      const fmtCoord = (v: number) => Math.abs(v).toFixed(3).replace('.', ',') + '°';
+
+      const updateSelectedBillboard = () => {
+        if (!selBbEl) return;
+        const g = geoMap[activeKecId];
+        const k = kecObjMap[activeKecId];
+        if (!g || !k) return;
+        const h = pinHeights[activeKecId] || 0;
+        const selZ = h ? h + 80 : 60;
+        selBbEl.textContent = k.name;
+        selBbEl.style.transform = `translate3d(${g.pinX}px, ${g.pinY}px, ${selZ}px) rotateZ(${-rz}deg) rotateX(${-rx}deg) translate(-50%, -100%)`;
+      };
+
+      const updateCamera = () => {
+        if (sceneEl) {
+          sceneEl.style.transform = `translate(-50%, -50%) scale(var(--s)) rotateX(${rx}deg) rotateZ(${rz}deg)`;
+        }
+        const isFlat = rx < 8;
+        if (eqWallEl) {
+          eqWallEl.style.opacity = isFlat ? '0' : '1';
+        }
+        for (const beam of pinBeams) {
+          const id = beam.dataset.pinBeam;
+          const hasH = id ? (pinHeights[id] || 0) > 0 : false;
+          beam.style.opacity = !isFlat && hasH ? '1' : '0';
+          beam.style.transform = `rotateZ(${-rz}deg) rotateX(-90deg)`;
+        }
+        for (const pinBtn of mapPins) {
+          const id = pinBtn.dataset.mapPin;
+          if (!id) continue;
+          const g = geoMap[id];
+          if (!g) continue;
+          const h = pinHeights[id] || 0;
+          const z = h + 8;
+          pinBtn.style.transform = `translate3d(${g.pinX}px, ${g.pinY}px, ${z}px) rotateZ(${-rz}deg) rotateX(${-rx}deg) translate(-50%, -100%)`;
+        }
+        updateSelectedBillboard();
+        if (toggleViewBtn) {
+          const is3d = rx > 10;
+          toggleViewBtn.textContent = is3d ? 'Tampak atas' : 'Tampak 3D';
+          toggleViewBtn.setAttribute('aria-pressed', is3d ? 'false' : 'true');
+        }
+      };
+
+      const renderPins = () => {
+        const rgb =
+          activeLayer === 'wisata'
+            ? '236,122,50'
+            : activeLayer === 'layanan'
+              ? '31,111,92'
+              : '22,36,30';
+        const bg =
+          activeLayer === 'wisata'
+            ? '#B9551A'
+            : activeLayer === 'layanan'
+              ? '#1F6F5C'
+              : '#16241E';
+        const grad = `linear-gradient(to top, rgba(${rgb},.95), rgba(${rgb},.55) 60%, rgba(${rgb},0))`;
+        const glow = `rgba(${rgb},.28)`;
+
+        for (const pinBtn of mapPins) {
+          const id = pinBtn.dataset.mapPin;
+          if (!id) continue;
+          const g = geoMap[id];
+          const kName = kecNameMap[id] || id;
+          const all = here[id] || [];
+          const list = activeLayer === 'semua' ? all : all.filter((h) => h.cat === activeLayer);
+          const count = list.length;
+          const h = count ? 70 + count * 46 : 0;
+          pinHeights[id] = h;
+
+          pinBtn.textContent = String(count);
+          pinBtn.setAttribute('aria-label', `${kName}: ${count} informasi`);
+          pinBtn.style.opacity = count ? '1' : '0';
+          pinBtn.style.pointerEvents = count ? 'auto' : 'none';
+          pinBtn.style.background = bg;
+
+          const disc = document.querySelector<HTMLElement>(`[data-pin-disc="${id}"]`);
+          if (disc) {
+            disc.style.background = glow;
+            disc.style.opacity = count ? '1' : '0';
+          }
+
+          const beam = document.querySelector<HTMLElement>(`[data-pin-beam="${id}"]`);
+          if (beam && g) {
+            beam.style.top = `${g.pinY - h}px`;
+            beam.style.height = `${h}px`;
+            beam.style.background = grad;
+          }
+        }
+        updateCamera();
+      };
+
+      const selectKec = (kecId: string) => {
+        const k = kecObjMap[kecId];
+        const g = geoMap[kecId];
+        if (!k || !g) return;
+        activeKecId = k.id;
+
+        for (const p of mapPaths) {
+          p.style.fill = p.dataset.mapKec === k.id ? 'var(--teal-soft)' : 'var(--mist)';
+        }
+        for (const lp of liftPaths) {
+          lp.setAttribute('d', g.path);
+        }
+        for (const btn of kecBtns) {
+          btn.setAttribute('aria-pressed', btn.dataset.kecBtn === k.id ? 'true' : 'false');
+        }
+        updateSelectedBillboard();
+
+        if (kecNameEl) kecNameEl.textContent = k.name;
+        if (kecCoordEl) {
+          const coordText = `${fmtCoord(k.lat)} ${k.lat >= 0 ? 'LU' : 'LS'}, ${fmtCoord(k.lon)} BT`;
+          kecCoordEl.textContent = k.center ? `${coordText}, pusat di ${k.center}` : coordText;
+        }
+        if (kecDescEl) kecDescEl.textContent = k.desc;
+
+        const hereSel: HereEntry[] =
+          here[k.id] ||
+          (k.spots || []).map((spot) => ({
+            t: spot,
+            kind: 'Sorotan',
+            cat: 'wisata',
+            dot: 'var(--orange)',
+          }));
+
+        if (kecHereWrap && kecHereList) {
+          kecHereWrap.hidden = hereSel.length === 0;
+          const frag = document.createDocumentFragment();
+          for (const h of hereSel) {
+            const li = document.createElement('li');
+            li.style.cssText =
+              'display: flex; align-items: baseline; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line)';
+
+            const dot = document.createElement('span');
+            dot.setAttribute('aria-hidden', 'true');
+            dot.style.cssText = `width: 10px; height: 10px; flex: none; border-radius: 999px; background: ${h.dot}`;
+            li.appendChild(dot);
+
+            const content = document.createElement('span');
+            content.style.flex = '1';
+
+            const title = document.createElement('span');
+            title.style.cssText = 'display: block; font-size: 16px; font-weight: 700';
+            title.textContent = h.t;
+            content.appendChild(title);
+
+            const kind = document.createElement('span');
+            kind.style.cssText = 'display: block; font-size: 13px; color: var(--soft)';
+            kind.textContent = h.kind;
+            content.appendChild(kind);
+
+            li.appendChild(content);
+            frag.appendChild(li);
+          }
+          kecHereList.replaceChildren(frag);
+        }
+      };
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      renderPins();
+      if (prefersReducedMotion) {
+        rx = 52;
+        rz = -16;
+        updateCamera();
+      } else if (m3dEl && 'IntersectionObserver' in window) {
+        const mapObserver = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              setTimeout(() => {
+                rx = 52;
+                rz = -16;
+                updateCamera();
+              }, 180);
+              mapObserver.disconnect();
+            }
+          },
+          { threshold: 0.25 }
+        );
+        mapObserver.observe(m3dEl);
+      } else {
+        rx = 52;
+        rz = -16;
+        updateCamera();
+      }
+
+      // Capture pointer only after drag threshold (>5px) so polygon/pin taps fire reliably.
+      let dragState: { x: number; y: number; rx: number; rz: number; pointerId: number; captured: boolean } | null = null;
+
+      m3dEl?.addEventListener('pointerdown', (e) => {
+        if ((e.target as HTMLElement | null)?.closest('.ctl-row')) return;
+        moved = false;
+        dragState = { x: e.clientX, y: e.clientY, rx, rz, pointerId: e.pointerId, captured: false };
+      });
+
+      m3dEl?.addEventListener('pointermove', (e) => {
+        if (!dragState) return;
+        const dx = e.clientX - dragState.x;
+        const dy = e.clientY - dragState.y;
+        if (!moved && Math.abs(dx) + Math.abs(dy) > 5) {
+          moved = true;
+          if (!dragState.captured) {
+            try {
+              m3dEl.setPointerCapture(dragState.pointerId);
+              dragState.captured = true;
+            } catch {}
+          }
+          m3dEl.classList.add('dragging');
+          sceneEl?.classList.add('live');
+        }
+        if (moved) {
+          rz = dragState.rz + dx * 0.35;
+          rx = Math.max(0, Math.min(66, dragState.rx - dy * 0.25));
+          updateCamera();
+        }
+      });
+
+      const endDrag = (e: PointerEvent) => {
+        if (!dragState) return;
+        if (dragState.captured) {
+          try {
+            m3dEl?.releasePointerCapture(e.pointerId);
+          } catch {}
+        }
+        dragState = null;
+        m3dEl?.classList.remove('dragging');
+        sceneEl?.classList.remove('live');
+      };
+
+      m3dEl?.addEventListener('pointerup', endDrag);
+      m3dEl?.addEventListener('pointercancel', endDrag);
+
+      rotLBtn?.addEventListener('click', () => {
+        rz -= 45;
+        updateCamera();
+      });
+
+      rotRBtn?.addEventListener('click', () => {
+        rz += 45;
+        updateCamera();
+      });
+
+      toggleViewBtn?.addEventListener('click', () => {
+        rx = rx > 10 ? 0 : 52;
+        updateCamera();
+      });
+
+      for (const path of mapPaths) {
+        const id = path.dataset.mapKec;
+        if (!id) continue;
+        path.addEventListener('click', () => {
+          if (moved) {
+            moved = false;
+            return;
+          }
+          selectKec(id);
+        });
+        path.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectKec(id);
+          }
+        });
+      }
+
+      for (const pinBtn of mapPins) {
+        const id = pinBtn.dataset.mapPin;
+        if (id) {
+          pinBtn.addEventListener('click', () => {
+            if (moved) {
+              moved = false;
+              return;
+            }
+            selectKec(id);
+          });
+        }
+      }
+
+      for (const btn of kecBtns) {
+        const id = btn.dataset.kecBtn;
+        if (id) {
+          btn.addEventListener('click', () => selectKec(id));
+        }
+      }
+
+      for (const btn of layerBtns) {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.layerBtn;
+          if (val !== 'semua' && val !== 'layanan' && val !== 'wisata') return;
+          activeLayer = val;
+          for (const b of layerBtns) {
+            b.setAttribute('aria-pressed', b.dataset.layerBtn === val ? 'true' : 'false');
+          }
+          renderPins();
+        });
+      }
+
+      const searchForm = document.querySelector<HTMLFormElement>('[data-search-form]');
+      const searchInput = document.querySelector<HTMLInputElement>('[data-search-input]');
+      const searchResults = document.querySelector<HTMLElement>('[data-search-results]');
+
+      const renderSearch = (raw: string) => {
+        if (!searchResults) return;
+        const ql = raw.trim().toLowerCase();
+        if (!ql) {
+          searchResults.hidden = true;
+          searchResults.replaceChildren();
+          return;
+        }
+
+        const matches: { door: string; t: string; d: string; href: string; ext: boolean; kec?: string }[] = [];
+
+        for (const d of payload.doors) {
+          for (const it of d.items) {
+            const kName = it.kecamatan ? kecNameMap[it.kecamatan] || '' : '';
+            const hay = `${it.title} ${it.description} ${d.title} ${kName}`.toLowerCase();
+            if (hay.includes(ql)) {
+              const ext = Boolean(it.url);
+              matches.push({
+                door: d.title,
+                t: it.title,
+                d: it.description,
+                href: it.url || (it.tel ? `tel:${it.tel}` : '#peta'),
+                ext,
+                kec: ext ? undefined : it.kecamatan,
+              });
+            }
+          }
+        }
+
+        for (const k of payload.kecamatan) {
+          if (k.name.toLowerCase().includes(ql) || k.desc.toLowerCase().includes(ql)) {
+            matches.push({
+              door: 'Kecamatan',
+              t: k.name,
+              d: k.desc,
+              href: '#peta',
+              ext: false,
+              kec: k.id,
+            });
+          }
+        }
+
+        const top = matches.slice(0, 6);
+        const frag = document.createDocumentFragment();
+
+        if (top.length === 0) {
+          const p = document.createElement('p');
+          p.style.cssText = 'margin: 0; padding: 16px 18px; font-size: 15px; color: var(--soft)';
+          p.append(`Tidak ada hasil untuk "${raw}". Coba kata kunci lain seperti "paspor" atau "bonjol", atau `);
+          const a = document.createElement('a');
+          a.href = '#gabung';
+          a.style.fontWeight = '700';
+          a.textContent = 'usulkan informasinya';
+          p.appendChild(a);
+          p.append('.');
+          frag.appendChild(p);
+        } else {
+          for (const r of top) {
+            const a = document.createElement('a');
+            a.className = 'result';
+            a.href = r.href;
+            if (r.ext) {
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+            }
+            if (r.kec) {
+              const targetKec = r.kec;
+              a.addEventListener('click', () => selectKec(targetKec));
+            }
+
+            const sDoor = document.createElement('span');
+            sDoor.style.cssText = 'display: block; font-size: 13px; font-weight: 600; color: var(--teal)';
+            sDoor.textContent = r.door;
+            a.appendChild(sDoor);
+
+            const sTitle = document.createElement('span');
+            sTitle.style.cssText = 'display: block; font-size: 16px; font-weight: 700';
+            sTitle.textContent = r.t;
+            a.appendChild(sTitle);
+
+            const sDesc = document.createElement('span');
+            sDesc.style.cssText = 'display: block; font-size: 14px; color: var(--soft)';
+            sDesc.textContent = r.d;
+            a.appendChild(sDesc);
+
+            frag.appendChild(a);
+          }
+        }
+
+        searchResults.replaceChildren(frag);
+        searchResults.hidden = false;
+      };
+
+      searchForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = searchInput?.value || '';
+        if (!val.trim()) {
+          document.getElementById('butuh')?.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+        renderSearch(val);
+        searchResults?.querySelector<HTMLAnchorElement>('a.result')?.focus();
+      });
+
+      searchInput?.addEventListener('input', () => renderSearch(searchInput.value));
+    }
+  </script>
+</BaseLayout>
