@@ -1,0 +1,18 @@
+{
+  "site_name": "Pasamandev",
+  "tagline": "Pintu masuk untuk mengenal Pasaman.",
+  "subtitle": "Layanan pemerintah, kesehatan, wisata, dan kabar dari 12 kecamatan, dirangkum oleh komunitas digital anak nagari.",
+  "site_description": "Pasamandev adalah komunitas digital anak nagari yang merangkum layanan publik, peta 12 kecamatan, wisata, data, dan kabar seputar Kabupaten Pasaman.",
+  "join_url": "#",
+  "suggest_url": "#",
+  "community_heading": "Pintu ini dirawat oleh Pasamandev.",
+  "community_description": "Kami komunitas digital anak nagari: wadah untuk berkumpul, berinovasi, bersinergi, meningkatkan literasi digital, dan memajukan nagari. Informasi di halaman ini kami rangkum, dan siapa pun boleh membantu melengkapinya.",
+  "socials": [
+    { "name": "Instagram", "url": "#" },
+    { "name": "YouTube", "url": "#" },
+    { "name": "Threads", "url": "#" },
+    { "name": "Facebook", "url": "#" }
+  ],
+  "footer_location": "Pasamandev, Pasaman, Sumatera Barat.",
+  "footer_disclaimer": "Informasi dirangkum komunitas. Untuk keputusan penting, cek situs resminya."
+}

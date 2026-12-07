@@ -1,0 +1,44 @@
+{
+  "id": "kesehatan",
+  "order": 2,
+  "title": "Kesehatan",
+  "icon": "heart",
+  "size": "normal",
+  "line": "Nomor darurat, rumah sakit, dan BPJS.",
+  "intro": "Simpan nomor darurat ini. Untuk rujukan, rumah sakit milik Pemkab ada di Lubuk Sikaping.",
+  "items": [
+    {
+      "title": "Gawat darurat medis: 119",
+      "description": "Layanan kegawatdaruratan medis nasional, gratis dari ponsel maupun telepon rumah.",
+      "tel": "119"
+    },
+    {
+      "title": "RSUD Tuanku Imam Bonjol",
+      "description": "Rumah sakit milik Pemkab Pasaman di Lubuk Sikaping, rujukan utama warga.",
+      "kecamatan": "lubuk-sikaping"
+    },
+    {
+      "title": "Rumah sakit pratama Padang Gelugur",
+      "description": "Dibangun agar warga enam kecamatan di utara tak perlu menempuh 1 sampai 2 jam ke Lubuk Sikaping.",
+      "kecamatan": "padang-gelugur"
+    },
+    {
+      "title": "Cari fasilitas kesehatan",
+      "description": "Direktori faskes resmi Kementerian Kesehatan, termasuk klinik di Pasaman.",
+      "url": "https://keslan.kemkes.go.id",
+      "domain": "keslan.kemkes.go.id"
+    },
+    {
+      "title": "Mobile JKN",
+      "description": "Ambil antrean faskes dan cek kepesertaan BPJS Kesehatan.",
+      "url": "https://www.bpjs-kesehatan.go.id",
+      "domain": "bpjs-kesehatan.go.id"
+    },
+    {
+      "title": "SATUSEHAT Mobile",
+      "description": "Riwayat imunisasi dan catatan kesehatan dari Kementerian Kesehatan.",
+      "url": "https://satusehat.kemkes.go.id",
+      "domain": "satusehat.kemkes.go.id"
+    }
+  ]
+}

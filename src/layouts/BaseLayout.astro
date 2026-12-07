@@ -1,0 +1,141 @@
+---
+import { getEntry } from 'astro:content';
+import Header from '../components/Header.astro';
+import BottomNav from '../components/BottomNav.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+}
+
+const settingsEntry = await getEntry('settings', 'settings');
+const settings = settingsEntry?.data;
+const siteName = settings?.site_name ?? 'Pasamandev';
+
+const {
+  title,
+  description = settings?.site_description ?? '',
+  ogImage = '/images/brand/logo.png',
+} = Astro.props;
+
+const pageTitle = title ? `${title} — ${siteName}` : `Pintu Pasaman: ${siteName}`;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://pasamandev.id').toString();
+const ogImageUrl = new URL(ogImage, Astro.site ?? 'https://pasamandev.id').toString();
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        var storedScheme = localStorage.getItem('color-scheme');
+        if (storedScheme === 'light' || storedScheme === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = storedScheme;
+        }
+      } catch (e) {}
+    </script>
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/png" href="/images/brand/logo.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    />
+  </head>
+  <body>
+    <div class="pd">
+      <Header siteName={siteName} joinUrl={settings?.join_url ?? '#'} />
+      <main>
+        <slot />
+      </main>
+      <Footer
+        location={settings?.footer_location ?? 'Pasamandev, Pasaman, Sumatera Barat.'}
+        disclaimer={settings?.footer_disclaimer ?? ''}
+      />
+    </div>
+
+    <BottomNav />
+
+    <script>
+      const metaScheme = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+      const toggleBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+      const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      const getRenderedScheme = (): 'light' | 'dark' => {
+        const content = metaScheme?.content;
+        if (content === 'light' || content === 'dark') return content;
+        return systemDarkQuery.matches ? 'dark' : 'light';
+      };
+
+      const syncToggleLabel = () => {
+        if (!toggleBtn) return;
+        const rendered = getRenderedScheme();
+        const label = rendered === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap';
+        toggleBtn.setAttribute('aria-label', label);
+        toggleBtn.setAttribute('title', label);
+      };
+
+      const applyScheme = (scheme: 'light' | 'dark' | null) => {
+        if (metaScheme) {
+          metaScheme.content = scheme ?? 'light dark';
+        }
+        syncToggleLabel();
+      };
+
+      syncToggleLabel();
+      systemDarkQuery.addEventListener('change', syncToggleLabel);
+
+      toggleBtn?.addEventListener('click', () => {
+        const current = getRenderedScheme();
+        const target: 'light' | 'dark' = current === 'dark' ? 'light' : 'dark';
+        const systemScheme: 'light' | 'dark' = systemDarkQuery.matches ? 'dark' : 'light';
+
+        if (target === systemScheme) {
+          try {
+            localStorage.removeItem('color-scheme');
+          } catch {}
+          applyScheme(null);
+        } else {
+          try {
+            localStorage.setItem('color-scheme', target);
+          } catch {}
+          applyScheme(target);
+        }
+      });
+
+      window.addEventListener('storage', (event) => {
+        if (event.key !== 'color-scheme') return;
+        const val = event.newValue;
+        applyScheme(val === 'light' || val === 'dark' ? val : null);
+      });
+
+      const siteHeader = document.querySelector<HTMLElement>('[data-site-header]');
+      const updateHeaderScroll = () => {
+        if (!siteHeader) return;
+        siteHeader.dataset.scrolled = window.scrollY > 12 ? 'true' : 'false';
+      };
+      updateHeaderScroll();
+      window.addEventListener('scroll', updateHeaderScroll, { passive: true });
+    </script>
+  </body>
+</html>

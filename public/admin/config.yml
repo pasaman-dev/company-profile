@@ -1,0 +1,211 @@
+backend:
+  name: github
+  repo: pasaman-dev/company-profile
+  # Ganti ke `main` setelah branch `pasamandev-v2` di-merge ke `main`.
+  branch: pasamandev-v2
+  # Saat deploy ke Cloudflare Pages dengan domain kustom, isi base_url sesuai domain produksi,
+  # contoh: https://pasamandev.id
+  base_url: https://pasamandev.id
+  auth_endpoint: api/auth
+
+locale: id
+
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+collections:
+  - name: site
+    label: Pengaturan & Beranda
+    files:
+      - name: settings
+        label: Pengaturan Situs & Tautan
+        file: src/content/site/settings.json
+        fields:
+          - { label: Nama Situs, name: site_name, widget: string }
+          - { label: Tagline Hero, name: tagline, widget: string }
+          - { label: Subjudul Hero, name: subtitle, widget: text }
+          - { label: Deskripsi SEO, name: site_description, widget: text }
+          - { label: Link Gabung Komunitas, name: join_url, widget: string, hint: "Tautan grup WA, Discord, atau form pendaftaran." }
+          - { label: Link Usulkan Informasi, name: suggest_url, widget: string, hint: "Tautan form usulan informasi warga." }
+          - { label: Judul Blok Komunitas, name: community_heading, widget: string }
+          - { label: Deskripsi Komunitas, name: community_description, widget: text }
+          - label: Kanal Sosial Media
+            name: socials
+            widget: list
+            fields:
+              - { label: Nama Kanal, name: name, widget: string }
+              - { label: URL, name: url, widget: string }
+          - { label: Teks Lokasi Footer, name: footer_location, widget: string }
+          - { label: Teks Disclaimer Footer, name: footer_disclaimer, widget: string }
+
+      - name: facts
+        label: Fakta Kenali Pasaman
+        file: src/content/site/facts.json
+        fields:
+          - { label: Judul Bagian, name: heading, widget: string }
+          - { label: Kalimat Pengantar, name: lead, widget: string }
+          - { label: Sumber Data, name: source, widget: string }
+          - label: Daftar Fakta
+            name: items
+            widget: list
+            fields:
+              - { label: Angka / Sorotan, name: value, widget: string }
+              - { label: Keterangan, name: description, widget: text }
+
+  - name: doors
+    label: Pintu Direktori
+    label_singular: Pintu
+    folder: src/content/doors
+    extension: json
+    format: json
+    create: false
+    delete: false
+    slug: "{{id}}"
+    summary: "{{order}}. {{title}}"
+    fields:
+      - { label: ID Pintu, name: id, widget: string }
+      - { label: Urutan, name: order, widget: number, value_type: int }
+      - { label: Judul Pintu, name: title, widget: string }
+      - label: Ikon
+        name: icon
+        widget: select
+        options:
+          - { label: Gedung (Pemerintahan), value: building }
+          - { label: Hati (Kesehatan), value: heart }
+          - { label: Gunung (Wisata), value: mountain }
+          - { label: Koran (Kabar), value: news }
+          - { label: Grafik (Data), value: chart }
+      - label: Ukuran Kartu
+        name: size
+        widget: select
+        default: normal
+        options:
+          - { label: Normal (3 kolom atas), value: normal }
+          - { label: Lebar (2 kolom bawah), value: small }
+      - { label: Ringkasan Kartu, name: line, widget: string }
+      - { label: Pengantar Panel, name: intro, widget: text }
+      - label: Daftar Informasi
+        name: items
+        widget: list
+        fields:
+          - { label: Judul, name: title, widget: string }
+          - { label: Deskripsi, name: description, widget: text }
+          - { label: URL Situs, name: url, widget: string, required: false }
+          - { label: Nama Domain Tampil, name: domain, widget: string, required: false }
+          - { label: Nomor Telepon Darurat, name: tel, widget: string, required: false }
+          - label: Kecamatan Terkait
+            name: kecamatan
+            widget: relation
+            collection: kecamatan
+            value_field: id
+            search_fields: [name]
+            display_fields: [name]
+            required: false
+
+  - name: kecamatan
+    label: Kecamatan (12 Wilayah)
+    label_singular: Kecamatan
+    folder: src/content/kecamatan
+    extension: json
+    format: json
+    create: false
+    delete: false
+    slug: "{{id}}"
+    summary: "{{order}}. {{name}}"
+    fields:
+      - { label: ID Kecamatan, name: id, widget: string }
+      - { label: Key Peta SVG, name: key, widget: string }
+      - { label: Urutan, name: order, widget: number, value_type: int }
+      - { label: Nama Kecamatan, name: name, widget: string }
+      - { label: Latitude, name: lat, widget: number, value_type: float }
+      - { label: Longitude, name: lon, widget: number, value_type: float }
+      - { label: Pusat Kecamatan, name: center, widget: string, required: false, default: "" }
+      - { label: Deskripsi, name: desc, widget: text }
+      - label: Sorotan Bawaan
+        name: spots
+        widget: list
+        required: false
+        field: { label: Nama Tempat, name: spot, widget: string }
+
+  - name: projects
+    label: Project
+    label_singular: Project
+    folder: src/content/projects
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: Judul Project, name: title, widget: string }
+      - { label: Tanggal, name: date, widget: datetime, time_format: false, format: YYYY-MM-DD }
+      - { label: Ringkasan Singkat, name: excerpt, widget: text }
+      - label: Tipe Project
+        name: project_type
+        widget: select
+        options:
+          - { label: Web App, value: web_app }
+          - { label: Mobile App, value: mobile_app }
+          - { label: Open Source, value: open_source }
+          - { label: Data, value: data }
+          - { label: UI/UX, value: ui_ux }
+      - label: Status
+        name: status
+        widget: select
+        options:
+          - { label: Sedang dibangun, value: building }
+          - { label: Beta, value: beta }
+          - { label: Berjalan, value: active }
+          - { label: Selesai, value: completed }
+          - { label: Dalam Perencanaan, value: planning }
+          - { label: Pemeliharaan, value: maintenance }
+      - { label: Tampilkan di Halaman Utama, name: featured, widget: boolean, default: false }
+      - { label: Gambar Cover, name: cover, widget: image, required: false }
+      - { label: Link Demo / Situs, name: demo_url, widget: string, required: false }
+      - { label: Link Repository, name: repo_url, widget: string, required: false }
+      - label: Daftar Fitur
+        name: features
+        widget: list
+        required: false
+        field: { label: Fitur, name: feature, widget: string }
+      - label: Tech Stack
+        name: tech_stack
+        widget: list
+        required: false
+        fields:
+          - { label: Nama Teknologi, name: name, widget: string }
+          - { label: Logo (opsional), name: logo, widget: image, required: false }
+      - { label: Penjelasan Lengkap, name: body, widget: markdown }
+
+  - name: articles
+    label: Artikel
+    label_singular: Artikel
+    folder: src/content/articles
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: Judul Artikel, name: title, widget: string }
+      - { label: Tanggal Terbit, name: date, widget: datetime, time_format: false, format: YYYY-MM-DD }
+      - { label: Ringkasan, name: excerpt, widget: text }
+      - label: Kategori
+        name: category
+        widget: select
+        options:
+          - { label: Karier, value: karier }
+          - { label: Belajar, value: belajar }
+          - { label: Produk, value: produk }
+          - { label: Teknologi, value: teknologi }
+      - { label: Penulis, name: author_name, widget: string, default: Tim Pasaman Dev }
+      - { label: Artikel Pilihan, name: featured, widget: boolean, default: false }
+      - { label: Gambar Utama, name: featured_image, widget: image, required: false }
+      - { label: Isi Artikel, name: body, widget: markdown }
+
+  - name: gallery
+    label: Galeri
+    label_singular: Foto Galeri
+    folder: src/content/gallery
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: Judul Kegiatan, name: title, widget: string }
+      - { label: Tanggal, name: date, widget: datetime, time_format: false, format: YYYY-MM-DD }
+      - { label: Foto, name: image, widget: image }
+      - { label: Keterangan, name: caption, widget: string, required: false }
+      - { label: Tampilkan di Sorotan, name: featured, widget: boolean, default: true }

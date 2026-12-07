@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Halaman Tidak Ditemukan">
+  <section class="sec">
+    <div class="wrap" style="text-align: center; max-width: 560px">
+      <p class="eyebrow" style="justify-content: center">404</p>
+      <h1 class="page-title">Pintu yang dicari belum ada</h1>
+      <p class="lead" style="margin-left: auto; margin-right: auto">
+        Halaman ini mungkin sudah dipindahkan atau tautannya keliru. Mari kembali ke beranda untuk menjelajahi Pasaman.
+      </p>
+      <div style="margin-top: 28px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap">
+        <a
+          href="/"
+          class="btn"
+          style="background: var(--teal); color: #FFFFFF"
+        >
+          Kembali ke Beranda
+        </a>
+        <a
+          href="/project"
+          class="btn"
+          style="background: var(--surface); border: 1px solid var(--line)"
+        >
+          Lihat Project
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

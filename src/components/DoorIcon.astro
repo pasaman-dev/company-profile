@@ -1,0 +1,48 @@
+---
+interface Props {
+  icon: 'building' | 'heart' | 'mountain' | 'news' | 'chart';
+}
+
+const { icon } = Astro.props;
+---
+
+{
+  icon === 'building' && (
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 10l9-6 9 6" />
+      <path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21h18" />
+    </svg>
+  )
+}
+{
+  icon === 'heart' && (
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 21s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 6C19 16.6 12 21 12 21z" />
+      <path d="M12 10v5M9.5 12.5h5" />
+    </svg>
+  )
+}
+{
+  icon === 'mountain' && (
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 20l6-10 4 6 3-4 5 8z" />
+      <circle cx="17" cy="6" r="2.2" />
+    </svg>
+  )
+}
+{
+  icon === 'news' && (
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 5h13v14H6a2 2 0 0 1-2-2z" />
+      <path d="M17 9h3v8a2 2 0 0 1-2 2" />
+      <path d="M7.5 9h6M7.5 12.5h6M7.5 16h4" />
+    </svg>
+  )
+}
+{
+  icon === 'chart' && (
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+    </svg>
+  )
+}

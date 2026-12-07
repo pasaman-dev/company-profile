@@ -1,0 +1,11 @@
+{
+  "id": "padang-gelugur",
+  "key": "padangGelugur",
+  "order": 5,
+  "name": "Padang Gelugur",
+  "lat": 0.428,
+  "lon": 100.051,
+  "center": "Tapus",
+  "desc": "Lokasi pembangunan rumah sakit pratama untuk mendekatkan layanan kesehatan ke warga di daerah terpencil.",
+  "spots": []
+}
