@@ -14,7 +14,6 @@ const items = (await getCollection('gallery')).sort(
 >
   <section class="page-head">
     <div class="wrap">
-      <p class="eyebrow">Dokumentasi</p>
       <h1 class="page-title">Galeri Kegiatan</h1>
       <p class="lead">
         Potret pertemuan, workshop, ngoding bareng, dan kolaborasi komunitas anak nagari di Kabupaten Pasaman.
@@ -88,8 +87,8 @@ const items = (await getCollection('gallery')).sort(
     <div class="lightbox-foot">
       <span style="font-size: 13px; font-weight: 600; color: var(--soft)" data-lb-date></span>
       <div style="display: flex; gap: 8px">
-        <button type="button" class="act" data-lb-prev>← Sebelumnya</button>
-        <button type="button" class="act" data-lb-next>Berikutnya →</button>
+        <button type="button" class="act" data-lb-prev>Sebelumnya</button>
+        <button type="button" class="act" data-lb-next>Berikutnya</button>
       </div>
     </div>
   </dialog>
@@ -145,7 +144,7 @@ const items = (await getCollection('gallery')).sort(
       }
     });
 
-    // Fallback light-dismiss for browsers without <dialog closedby> support
+    // Light-dismiss fallback for browsers lacking <dialog closedby> support (e.g. Safari).
     if (dialog && !('closedBy' in HTMLDialogElement.prototype)) {
       const isOutside = (e: PointerEvent) => {
         const r = dialog.getBoundingClientRect();

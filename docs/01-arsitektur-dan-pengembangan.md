@@ -16,7 +16,6 @@ landing_page/
 │   └── callback.ts             # Callback GitHub OAuth untuk Sveltia CMS
 ├── public/
 │   ├── admin/
-│   │   ├── index.html          # Halaman UI Sveltia CMS (/admin)
 │   │   └── config.yml          # Skema koleksi & konfigurasi repo GitHub
 │   ├── images/
 │   │   ├── brand/              # Logo & belahan pintu animasi hero
@@ -24,7 +23,7 @@ landing_page/
 │   │   └── uploads/            # Folder upload gambar dari Sveltia CMS
 │   └── _headers                # Header keamanan & cache Cloudflare Pages
 ├── src/
-│   ├── components/             # Header, Footer, DoorIcon
+│   ├── components/             # Header, BottomNav, Footer, DoorIcon
 │   ├── content/
 │   │   ├── site/               # settings.json (tautan CTA, sosmed) & facts.json
 │   │   ├── doors/              # 5 pintu direktori (Pemerintahan, Kesehatan, Wisata, Kabar, Data)
@@ -36,7 +35,7 @@ landing_page/
 │   │   ├── pasaman-map.ts      # Path SVG peta 12 kecamatan & kontur topografi
 │   │   └── labels.ts           # Label status, tipe project, kategori, format tanggal
 │   ├── layouts/BaseLayout.astro
-│   ├── pages/                  # Beranda, /project, /artikel, /galeri, /404
+│   ├── pages/                  # Beranda, /project, /artikel, /galeri, /admin, /404
 │   ├── styles/global.css       # Design system, container queries, light/dark mode
 │   └── content.config.ts       # Skema Zod Astro Content Collections
 ├── astro.config.mjs

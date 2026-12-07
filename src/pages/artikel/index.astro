@@ -16,10 +16,9 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
 >
   <section class="page-head">
     <div class="wrap">
-      <p class="eyebrow">Tulisan Komunitas</p>
       <h1 class="page-title">Artikel & Catatan</h1>
       <p class="lead">
-        Berbagi pengalaman belajar, perkembangan teknologi, dan perjalanan membangun ekosistem digital dari daerah.
+        Catatan belajar, perkembangan teknologi, dan pengalaman membangun karya digital dari Pasaman.
       </p>
     </div>
   </section>
@@ -91,7 +90,15 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
       </div>
 
       <div class="empty-state" data-article-empty hidden style="margin-top: 18px">
-        Belum ada artikel yang cocok dengan pencarianmu.
+        <p style="margin: 0">Tidak ada artikel yang sesuai dengan kata kunci atau kategori yang dipilih.</p>
+        <button
+          type="button"
+          class="act"
+          data-article-reset
+          style="margin-top: 14px"
+        >
+          Tampilkan semua artikel
+        </button>
       </div>
     </div>
   </section>
@@ -101,6 +108,7 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
     const searchInput = document.querySelector<HTMLInputElement>('[data-article-search]');
     const articleCards = document.querySelectorAll<HTMLElement>('[data-article-card]');
     const emptyEl = document.querySelector<HTMLElement>('[data-article-empty]');
+    const resetBtn = document.querySelector<HTMLButtonElement>('[data-article-reset]');
 
     let activeCat = 'all';
 
@@ -130,5 +138,14 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
     }
 
     searchInput?.addEventListener('input', applyFilter);
+
+    resetBtn?.addEventListener('click', () => {
+      activeCat = 'all';
+      if (searchInput) searchInput.value = '';
+      for (const b of catBtns) {
+        b.setAttribute('aria-pressed', b.dataset.filterCat === 'all' ? 'true' : 'false');
+      }
+      applyFilter();
+    });
   </script>
 </BaseLayout>

@@ -21,7 +21,7 @@ const isCurrent = (match: string) =>
   Boolean(match) && (pathname === match || pathname.startsWith(`${match}/`));
 ---
 
-<header>
+<header class="site-header" data-site-header>
   <div class="wrap bar">
     <a href="/" class="brand-link">
       <img
@@ -68,14 +68,4 @@ const isCurrent = (match: string) =>
       </a>
     </div>
   </div>
-
-  <nav class="chipnav" aria-label="Pintasan">
-    {
-      navItems.map((item) => (
-        <a href={item.href} aria-current={isCurrent(item.match) ? 'page' : undefined}>
-          {item.label}
-        </a>
-      ))
-    }
-  </nav>
 </header>

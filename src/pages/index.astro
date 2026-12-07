@@ -20,7 +20,6 @@ const featuredProjects = (await getCollection('projects'))
 
 const kecById = new Map(kecEntries.map((k) => [k.data.id, k.data]));
 
-// Compute per-kecamatan linked items for SSR & client payload
 interface HereItem {
   t: string;
   kind: string;
@@ -67,7 +66,6 @@ const clientPayload = {
 ---
 
 <BaseLayout>
-  <!-- Hero -->
   <section id="beranda" class="hero">
     <svg class="topo" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
       <path d={TOPO_PATH} style="fill: none; stroke: var(--topo); stroke-width: 1.2" />
@@ -76,8 +74,22 @@ const clientPayload = {
     <div class="wrap" style="position: relative">
       <div class="stage">
         <h1 class="word fade d1">{settings.site_name}</h1>
-        <img class="door door-l" src="/images/brand/door-left.png" alt="" width="200" height="218" />
-        <img class="door door-r" src="/images/brand/door-right.png" alt="" width="200" height="218" />
+        <img
+          class="door door-l"
+          src="/images/brand/door-left.png"
+          alt=""
+          width="200"
+          height="218"
+          fetchpriority="high"
+        />
+        <img
+          class="door door-r"
+          src="/images/brand/door-right.png"
+          alt=""
+          width="200"
+          height="218"
+          fetchpriority="high"
+        />
       </div>
 
       <p class="tagline fade d2">{settings.tagline}</p>
@@ -112,13 +124,13 @@ const clientPayload = {
             placeholder="Coba: paspor, rumah sakit, air panas"
             data-search-input
           />
-          <a
-            href="#butuh"
+          <button
+            type="submit"
             class="btn"
-            style="flex: none; min-height: 44px; padding: 0 18px; font-size: 15px; background: var(--teal); color: #FFFFFF"
+            style="flex: none; min-height: 44px; padding: 0 20px; font-size: 15px; background: var(--teal); color: #FFFFFF"
           >
-            Jelajahi
-          </a>
+            Cari
+          </button>
         </form>
 
         <div class="results" role="region" aria-live="polite" aria-label="Hasil pencarian" data-search-results hidden></div>
@@ -126,58 +138,62 @@ const clientPayload = {
     </div>
   </section>
 
-  <!-- 5 Pintu Direktori -->
-  <section id="butuh" class="sec" style="padding-top: 8px">
+  <section id="butuh" class="sec" style="padding-top: 12px">
     <div class="wrap">
       <h2 class="h2">Butuh apa hari ini?</h2>
-      <p class="lead">Pilih satu pintu. Isinya kami rangkum dari sumber resmi dan media lokal.</p>
+      <p class="lead">Pilih kategori layanan atau destinasi di bawah untuk langsung melihat daftar tautan resminya.</p>
 
-      <div class="doors" role="group" aria-label="Pilih kebutuhan" style="margin-top: 20px">
-        {
-          doorEntries.map((entry, idx) => {
-            const d = entry.data;
-            const active = d.id === initialDoor.id;
-            const delay = (2.35 + idx * 0.08).toFixed(2);
-            return (
-              <button
-                type="button"
-                class:list={['dcard', 'fade', { small: d.size === 'small' }]}
-                data-door-btn={d.id}
-                aria-pressed={active ? 'true' : 'false'}
-                aria-controls="panel"
-                style={`animation-delay: ${delay}s`}
+      <div class="dir-shell">
+        <div class="dir-tabs" role="tablist" aria-label="Kategori informasi Pasaman">
+          {
+            doorEntries.map((entry) => {
+              const d = entry.data;
+              const active = d.id === initialDoor.id;
+              return (
+                <button
+                  type="button"
+                  id={`tab-${d.id}`}
+                  role="tab"
+                  class="dir-tab"
+                  data-door-btn={d.id}
+                  aria-selected={active ? 'true' : 'false'}
+                  aria-controls="panel"
+                  tabindex={active ? 0 : -1}
+                >
+                  <span class="dir-tab-icon">
+                    <DoorIcon icon={d.icon} />
+                  </span>
+                  <span class="dir-tab-body">
+                    <span class="dir-tab-title">{d.title}</span>
+                    <span class="dir-tab-line">{d.line}</span>
+                  </span>
+                  <span class="dir-tab-count">{d.items.length}</span>
+                </button>
+              );
+            })
+          }
+        </div>
+
+        <div
+          id="panel"
+          class="panel"
+          role="tabpanel"
+          aria-labelledby={`tab-${initialDoor.id}`}
+          data-door-panel
+        >
+          <div class="panel-head">
+            <div style="max-width: 52ch">
+              <h3
+                style="margin: 0; font-size: clamp(24px, 3vw, 30px); line-height: 1.15; font-weight: 800; letter-spacing: -0.025em"
+                data-panel-title
               >
-                <span class="dicon">
-                  <DoorIcon icon={d.icon} />
-                </span>
-                <span style="display: block; margin-top: auto; font-size: 22px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em">
-                  {d.title}
-                </span>
-                <span style="display: block; font-size: 15px; color: var(--soft)">{d.line}</span>
-                <span style="display: block; font-size: 13px; font-weight: 700; color: var(--teal)">
-                  {d.items.length} informasi
-                </span>
-              </button>
-            );
-          })
-        }
-      </div>
-
-      <div id="panel" class="panel" role="region" aria-label={initialDoor.title} data-door-panel>
-        <div class="panel-grid">
-          <div>
-            <span class="dicon" style="width: 52px; height: 52px; background: var(--teal-soft); color: var(--teal)">
-              <span style="font-size: 15px; font-weight: 800" data-panel-count>{initialDoor.items.length}</span>
-            </span>
-            <h3
-              style="margin: 16px 0 0; font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -0.025em"
-              data-panel-title
-            >
-              {initialDoor.title}
-            </h3>
-            <p style="margin: 10px 0 0; font-size: 17px; color: var(--soft)" data-panel-intro>
-              {initialDoor.intro}
-            </p>
+                {initialDoor.title}
+              </h3>
+              <p style="margin: 8px 0 0; font-size: 16px; color: var(--soft)" data-panel-intro>
+                {initialDoor.intro}
+              </p>
+            </div>
+            <span class="panel-badge" data-panel-count>{initialDoor.items.length} informasi</span>
           </div>
 
           <div class="items" data-panel-items>
@@ -218,7 +234,6 @@ const clientPayload = {
     </div>
   </section>
 
-  <!-- Peta Interaktif 12 Kecamatan -->
   <section
     id="peta"
     class="sec"
@@ -228,7 +243,7 @@ const clientPayload = {
       <h2 class="h2">Jelajahi 12 kecamatan</h2>
       <p class="lead">Ketuk kecamatan untuk melihat apa saja yang ada di sana. Garis putus-putus oranye adalah khatulistiwa.</p>
 
-      <div class="mapgrid" style="margin-top: 24px">
+      <div class="mapgrid" style="margin-top: 28px">
         <div>
           <div class="layers" role="group" aria-label="Lapisan peta">
             <button type="button" class="layer" data-layer-btn="semua" aria-pressed="true">Semua</button>
@@ -236,7 +251,7 @@ const clientPayload = {
             <button type="button" class="layer" data-layer-btn="wisata" aria-pressed="false">Wisata</button>
           </div>
 
-          <div style="max-width: 560px; margin: 16px auto 0">
+          <div style="max-width: 540px; margin: 20px auto 0">
             <svg
               class="map"
               viewBox="-40 0 640 930"
@@ -325,7 +340,7 @@ const clientPayload = {
           </div>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 18px">
           <div class="kecrow" role="group" aria-label="Pilih kecamatan">
             {
               kecEntries.map((entry) => {
@@ -393,7 +408,6 @@ const clientPayload = {
     </div>
   </section>
 
-  <!-- Kenali Pasaman -->
   <section id="kenali" class="sec">
     <div class="wrap">
       <h2 class="h2">{facts.heading}</h2>
@@ -408,11 +422,10 @@ const clientPayload = {
           ))
         }
       </div>
-      <p style="margin: 20px 0 0; font-size: 13px; color: var(--soft)">{facts.source}</p>
+      <p style="margin: 22px 0 0; font-size: 13px; color: var(--soft)">{facts.source}</p>
     </div>
   </section>
 
-  <!-- Komunitas & Project -->
   <section id="komunitas" class="band sec">
     <div class="wrap cgrid">
       <div>
@@ -451,10 +464,10 @@ const clientPayload = {
       </div>
 
       <div>
-        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px">
           <p style="margin: 0; font-size: 15px; font-weight: 700">Yang sedang kami bangun</p>
           <a href="/project" style="font-size: 14px; font-weight: 600; color: #F2A06D; text-decoration: none">
-            Lihat semua project →
+            Semua project
           </a>
         </div>
 
@@ -478,12 +491,12 @@ const clientPayload = {
           }
         </div>
 
-        <div style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; font-weight: 600">
-          <a href="/artikel" style="color: #C9D2CC; text-decoration: none">Baca artikel komunitas →</a>
-          <a href="/galeri" style="color: #C9D2CC; text-decoration: none">Lihat galeri kegiatan →</a>
+        <div style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; font-weight: 600">
+          <a href="/artikel" style="color: #C9D2CC; text-decoration: none">Baca artikel komunitas</a>
+          <a href="/galeri" style="color: #C9D2CC; text-decoration: none">Lihat galeri kegiatan</a>
         </div>
 
-        <p style="margin: 28px 0 10px; font-size: 15px; font-weight: 700">Belajar bareng di kanal kami</p>
+        <p style="margin: 28px 0 10px; font-size: 15px; font-weight: 700">Kanal komunitas</p>
         <div style="display: flex; flex-wrap: wrap; gap: 8px">
           {
             settings.socials.map((soc) => (
@@ -567,7 +580,7 @@ const clientPayload = {
 
       let activeLayer: 'semua' | 'layanan' | 'wisata' = 'semua';
 
-      const doorBtns = document.querySelectorAll<HTMLButtonElement>('[data-door-btn]');
+      const doorBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-door-btn]'));
       const panelEl = document.querySelector<HTMLElement>('[data-door-panel]');
       const panelCountEl = document.querySelector<HTMLElement>('[data-panel-count]');
       const panelTitleEl = document.querySelector<HTMLElement>('[data-panel-title]');
@@ -591,16 +604,23 @@ const clientPayload = {
         return svg;
       };
 
-      const renderDoor = (doorId: string) => {
+      const renderDoor = (doorId: string, focusTab = false) => {
         const door = payload.doors.find((d) => d.id === doorId) || payload.doors[0];
         if (!door || !panelEl || !panelCountEl || !panelTitleEl || !panelIntroEl || !panelItemsEl) return;
 
         for (const btn of doorBtns) {
-          btn.setAttribute('aria-pressed', btn.dataset.doorBtn === door.id ? 'true' : 'false');
+          const isCurrent = btn.dataset.doorBtn === door.id;
+          btn.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+          btn.tabIndex = isCurrent ? 0 : -1;
+          if (isCurrent && focusTab) btn.focus();
         }
 
-        panelEl.setAttribute('aria-label', door.title);
-        panelCountEl.textContent = String(door.items.length);
+        panelEl.setAttribute('aria-labelledby', `tab-${door.id}`);
+        panelEl.classList.remove('is-swapping');
+        void panelEl.offsetWidth;
+        panelEl.classList.add('is-swapping');
+
+        panelCountEl.textContent = `${door.items.length} informasi`;
         panelTitleEl.textContent = door.title;
         panelIntroEl.textContent = door.intro;
 
@@ -658,11 +678,22 @@ const clientPayload = {
         panelItemsEl.replaceChildren(fragment);
       };
 
-      for (const btn of doorBtns) {
+      doorBtns.forEach((btn, idx) => {
         btn.addEventListener('click', () => {
           if (btn.dataset.doorBtn) renderDoor(btn.dataset.doorBtn);
         });
-      }
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            const next = doorBtns[(idx + 1) % doorBtns.length];
+            if (next?.dataset.doorBtn) renderDoor(next.dataset.doorBtn, true);
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const prev = doorBtns[(idx - 1 + doorBtns.length) % doorBtns.length];
+            if (prev?.dataset.doorBtn) renderDoor(prev.dataset.doorBtn, true);
+          }
+        });
+      });
 
       document.querySelectorAll<HTMLElement>('[data-jump-kec]').forEach((el) => {
         el.addEventListener('click', () => {
@@ -670,7 +701,6 @@ const clientPayload = {
         });
       });
 
-      // Map & Kecamatan sheet
       const mapPaths = document.querySelectorAll<SVGPathElement>('[data-map-kec]');
       const mapLabels = document.querySelectorAll<SVGTextElement>('[data-map-label]');
       const kecBtns = document.querySelectorAll<HTMLButtonElement>('[data-kec-btn]');
@@ -809,12 +839,9 @@ const clientPayload = {
         });
       }
 
-      // Live search
       const searchForm = document.querySelector<HTMLFormElement>('[data-search-form]');
       const searchInput = document.querySelector<HTMLInputElement>('[data-search-input]');
       const searchResults = document.querySelector<HTMLElement>('[data-search-results]');
-
-      searchForm?.addEventListener('submit', (e) => e.preventDefault());
 
       const renderSearch = (raw: string) => {
         if (!searchResults) return;
@@ -864,7 +891,7 @@ const clientPayload = {
         if (top.length === 0) {
           const p = document.createElement('p');
           p.style.cssText = 'margin: 0; padding: 16px 18px; font-size: 15px; color: var(--soft)';
-          p.append(`Belum ada yang cocok dengan "${raw}". Coba kata lain, atau `);
+          p.append(`Tidak ada hasil untuk "${raw}". Coba kata kunci lain seperti "paspor" atau "bonjol", atau `);
           const a = document.createElement('a');
           a.href = '#gabung';
           a.style.fontWeight = '700';
@@ -908,6 +935,17 @@ const clientPayload = {
         searchResults.replaceChildren(frag);
         searchResults.hidden = false;
       };
+
+      searchForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = searchInput?.value || '';
+        if (!val.trim()) {
+          document.getElementById('butuh')?.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+        renderSearch(val);
+        searchResults?.querySelector<HTMLAnchorElement>('a.result')?.focus();
+      });
 
       searchInput?.addEventListener('input', () => renderSearch(searchInput.value));
     }
