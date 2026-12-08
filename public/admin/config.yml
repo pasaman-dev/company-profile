@@ -20,11 +20,24 @@ collections:
       - name: settings
         label: Pengaturan Situs & Tautan
         file: src/content/site/settings.json
+        media_folder: /public/images/brand
+        public_folder: /images/brand
         fields:
           - { label: Nama Situs, name: site_name, widget: string }
           - { label: Tagline Hero, name: tagline, widget: string }
           - { label: Subjudul Hero, name: subtitle, widget: text }
           - { label: Deskripsi SEO, name: site_description, widget: text }
+          - { label: Logo Utama & Favicon, name: logo, widget: image, required: false }
+          - { label: Logo Putih (Blok Komunitas), name: logo_white, widget: image, required: false }
+          - { label: Gambar Pintu Kiri (Hero), name: hero_door_left, widget: image, required: false }
+          - { label: Gambar Pintu Kanan (Hero), name: hero_door_right, widget: image, required: false }
+          - { label: Gambar Pratinjau Share / OG Default, name: og_image, widget: image, required: false }
+          - { label: Placeholder Pencarian Hero, name: search_placeholder, widget: string, required: false }
+          - { label: Judul Bagian Direktori Pintu, name: doors_heading, widget: string, required: false }
+          - { label: Pengantar Bagian Direktori Pintu, name: doors_lead, widget: text, required: false }
+          - { label: Judul Bagian Peta Kecamatan, name: map_heading, widget: string, required: false }
+          - { label: Pengantar Bagian Peta Kecamatan, name: map_lead, widget: text, required: false }
+          - { label: Judul Blok Project Beranda, name: projects_heading, widget: string, required: false }
           - { label: Link Gabung Komunitas, name: join_url, widget: string, hint: "Tautan grup WA, Discord, atau form pendaftaran." }
           - { label: Link Usulkan Informasi, name: suggest_url, widget: string, hint: "Tautan form usulan informasi warga." }
           - { label: Judul Blok Komunitas, name: community_heading, widget: string }
@@ -35,6 +48,15 @@ collections:
             fields:
               - { label: Nama Kanal, name: name, widget: string }
               - { label: URL, name: url, widget: string }
+          - { label: Judul Halaman Project, name: projects_page_title, widget: string, required: false }
+          - { label: Pengantar Halaman Project, name: projects_page_lead, widget: text, required: false }
+          - { label: Deskripsi SEO Halaman Project, name: projects_page_description, widget: text, required: false }
+          - { label: Judul Halaman Artikel, name: articles_page_title, widget: string, required: false }
+          - { label: Pengantar Halaman Artikel, name: articles_page_lead, widget: text, required: false }
+          - { label: Deskripsi SEO Halaman Artikel, name: articles_page_description, widget: text, required: false }
+          - { label: Judul Halaman Galeri, name: gallery_page_title, widget: string, required: false }
+          - { label: Pengantar Halaman Galeri, name: gallery_page_lead, widget: text, required: false }
+          - { label: Deskripsi SEO Halaman Galeri, name: gallery_page_description, widget: text, required: false }
           - { label: Teks Lokasi Footer, name: footer_location, widget: string }
           - { label: Teks Disclaimer Footer, name: footer_disclaimer, widget: string }
 
@@ -63,7 +85,7 @@ collections:
     slug: "{{id}}"
     summary: "{{order}}. {{title}}"
     fields:
-      - { label: ID Pintu, name: id, widget: string }
+      - { label: ID Pintu, name: id, widget: string, readonly: true, hint: "ID internal pintu. Jangan diubah agar kategori dan warna peta tetap terhubung." }
       - { label: Urutan, name: order, widget: number, value_type: int }
       - { label: Judul Pintu, name: title, widget: string }
       - label: Ikon
@@ -75,13 +97,6 @@ collections:
           - { label: Gunung (Wisata), value: mountain }
           - { label: Koran (Kabar), value: news }
           - { label: Grafik (Data), value: chart }
-      - label: Ukuran Kartu
-        name: size
-        widget: select
-        default: normal
-        options:
-          - { label: Normal (3 kolom atas), value: normal }
-          - { label: Lebar (2 kolom bawah), value: small }
       - { label: Ringkasan Kartu, name: line, widget: string }
       - { label: Pengantar Panel, name: intro, widget: text }
       - label: Daftar Informasi
@@ -113,8 +128,8 @@ collections:
     slug: "{{id}}"
     summary: "{{order}}. {{name}}"
     fields:
-      - { label: ID Kecamatan, name: id, widget: string }
-      - { label: Key Peta SVG, name: key, widget: string }
+      - { label: ID Kecamatan, name: id, widget: string, readonly: true, hint: "ID internal kecamatan. Terhubung ke poligon peta 3D." }
+      - { label: Key Peta SVG, name: key, widget: string, readonly: true, hint: "Key poligon SVG peta 3D." }
       - { label: Urutan, name: order, widget: number, value_type: int }
       - { label: Nama Kecamatan, name: name, widget: string }
       - { label: Latitude, name: lat, widget: number, value_type: float }
@@ -201,6 +216,8 @@ collections:
     label: Galeri
     label_singular: Foto Galeri
     folder: src/content/gallery
+    media_folder: /public/images/gallery
+    public_folder: /images/gallery
     create: true
     slug: "{{slug}}"
     fields:

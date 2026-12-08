@@ -1,8 +1,9 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS } from '../../data/labels';
 
+const settings = (await getEntry('settings', 'settings'))?.data;
 const projects = (await getCollection('projects')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
@@ -12,13 +13,13 @@ const typesPresent = Array.from(new Set(projects.map((p) => p.data.project_type)
 
 <BaseLayout
   title="Project"
-  description="Daftar project digital, peta data terbuka, dan aplikasi komunitas yang dikerjakan Pasamandev."
+  description={settings?.projects_page_description ?? 'Daftar project digital, peta data terbuka, dan aplikasi komunitas yang dikerjakan Pasamandev.'}
 >
   <section class="page-head">
     <div class="wrap">
-      <h1 class="page-title">Project Pasamandev</h1>
+      <h1 class="page-title">{settings?.projects_page_title ?? 'Project Pasamandev'}</h1>
       <p class="lead">
-        Website, peta terbuka, dan alat bantu yang dibangun dan dirawat bersama warga serta developer Pasaman.
+        {settings?.projects_page_lead ?? 'Website, peta terbuka, dan alat bantu yang dibangun dan dirawat bersama warga serta developer Pasaman.'}
       </p>
     </div>
   </section>
@@ -38,43 +39,49 @@ const typesPresent = Array.from(new Set(projects.map((p) => p.data.project_type)
         </div>
       </div>
 
-      <div class="card-grid" data-project-grid>
-        {
-          projects.map((project) => (
-            <a
-              href={`/project/${project.id}`}
-              class="card"
-              data-project-card
-              data-type={project.data.project_type}
-            >
-              {project.data.cover && (
-                <div class="card-media">
-                  <img src={project.data.cover} alt={project.data.title} loading="lazy" />
+      {projects.length > 0 ? (
+        <div class="card-grid" data-project-grid>
+          {
+            projects.map((project) => (
+              <a
+                href={`/project/${project.id}`}
+                class="card"
+                data-project-card
+                data-type={project.data.project_type}
+              >
+                {project.data.cover && (
+                  <div class="card-media">
+                    <img src={project.data.cover} alt={project.data.title} loading="lazy" />
+                  </div>
+                )}
+                <div class="badge-row">
+                  <span class="badge">
+                    {PROJECT_TYPE_LABELS[project.data.project_type] ?? project.data.project_type}
+                  </span>
+                  <span class="badge badge-orange">
+                    {PROJECT_STATUS_LABELS[project.data.status] ?? project.data.status}
+                  </span>
                 </div>
-              )}
-              <div class="badge-row">
-                <span class="badge">
-                  {PROJECT_TYPE_LABELS[project.data.project_type] ?? project.data.project_type}
-                </span>
-                <span class="badge badge-orange">
-                  {PROJECT_STATUS_LABELS[project.data.status] ?? project.data.status}
-                </span>
-              </div>
-              <h2 style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em">
-                {project.data.title}
-              </h2>
-              <p style="margin: 0; font-size: 15px; color: var(--soft)">{project.data.excerpt}</p>
-              {project.data.tech_stack && project.data.tech_stack.length > 0 && (
-                <div class="tag-row">
-                  {project.data.tech_stack.map((tech) => (
-                    <span class="tag">{tech.name}</span>
-                  ))}
-                </div>
-              )}
-            </a>
-          ))
-        }
-      </div>
+                <h2 style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em">
+                  {project.data.title}
+                </h2>
+                <p style="margin: 0; font-size: 15px; color: var(--soft)">{project.data.excerpt}</p>
+                {project.data.tech_stack && project.data.tech_stack.length > 0 && (
+                  <div class="tag-row">
+                    {project.data.tech_stack.map((tech) => (
+                      <span class="tag">{tech.name}</span>
+                    ))}
+                  </div>
+                )}
+              </a>
+            ))
+          }
+        </div>
+      ) : (
+        <div class="empty-state">
+          <p style="margin: 0">Belum ada project yang ditambahkan.</p>
+        </div>
+      )}
     </div>
   </section>
 

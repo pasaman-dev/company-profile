@@ -1,4 +1,8 @@
 ---
+import { getEntry } from 'astro:content';
+
+const settingsEntry = await getEntry('settings', 'settings');
+const logoSrc = settingsEntry?.data.logo || '/images/brand/logo.png';
 ---
 <!doctype html>
 <html lang="id">
@@ -7,7 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <title>CMS · Pasamandev</title>
-    <link rel="icon" type="image/png" href="/images/brand/logo.png" />
+    <link rel="icon" href={logoSrc} />
     <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
   </head>
   <body>

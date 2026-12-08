@@ -8,22 +8,24 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
-  ogImage?: string;
+  ogImage?: string | null;
 }
 
 const settingsEntry = await getEntry('settings', 'settings');
 const settings = settingsEntry?.data;
 const siteName = settings?.site_name ?? 'Pasamandev';
+const logoSrc = settings?.logo || '/images/brand/logo.png';
 
 const {
   title,
   description = settings?.site_description ?? '',
-  ogImage = '/images/brand/logo.png',
+  ogImage,
 } = Astro.props;
 
+const resolvedOgImage = ogImage || settings?.og_image || logoSrc;
 const pageTitle = title ? `${title} · ${siteName}` : `Pintu Pasaman: ${siteName}`;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://pasamandev.com').toString();
-const ogImageUrl = new URL(ogImage, Astro.site ?? 'https://pasamandev.com').toString();
+const ogImageUrl = new URL(resolvedOgImage, Astro.site ?? 'https://pasamandev.com').toString();
 ---
 
 <!doctype html>
@@ -43,7 +45,7 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? 'https://pasamandev.com').toSt
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" type="image/png" href="/images/brand/logo.png" />
+    <link rel="icon" href={logoSrc} />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
@@ -64,7 +66,7 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? 'https://pasamandev.com').toSt
   </head>
   <body>
     <div class="pd">
-      <Header siteName={siteName} joinUrl={settings?.join_url ?? '#'} />
+      <Header siteName={siteName} logoSrc={logoSrc} joinUrl={settings?.join_url ?? '#'} />
       <main>
         <slot />
       </main>

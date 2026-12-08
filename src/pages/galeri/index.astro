@@ -1,64 +1,81 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDateId } from '../../data/labels';
 
+const settings = (await getEntry('settings', 'settings'))?.data;
 const items = (await getCollection('gallery')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
+const hasFeatured = items.some((item) => item.data.featured);
 ---
 
 <BaseLayout
   title="Galeri"
-  description="Dokumentasi kegiatan, workshop, meetup, dan kolaborasi komunitas Pasamandev di Pasaman."
+  description={settings?.gallery_page_description ?? 'Dokumentasi kegiatan, workshop, meetup, dan kolaborasi komunitas Pasamandev di Pasaman.'}
 >
   <section class="page-head">
     <div class="wrap">
-      <h1 class="page-title">Galeri Kegiatan</h1>
+      <h1 class="page-title">{settings?.gallery_page_title ?? 'Galeri Kegiatan'}</h1>
       <p class="lead">
-        Potret pertemuan, workshop, ngoding bareng, dan kolaborasi komunitas anak nagari di Kabupaten Pasaman.
+        {settings?.gallery_page_lead ?? 'Potret pertemuan, workshop, ngoding bareng, dan kolaborasi komunitas anak nagari di Kabupaten Pasaman.'}
       </p>
     </div>
   </section>
 
   <section class="sec" style="padding-top: 32px">
     <div class="wrap">
-      <div class="card-grid three">
-        {
-          items.map((item, idx) => {
-            const dateStr = formatDateId(item.data.date);
-            return (
-              <button
-                type="button"
-                class="gallery-card"
-                data-gallery-item
-                data-index={idx}
-                data-src={item.data.image}
-                data-title={item.data.title}
-                data-caption={item.data.caption ?? ''}
-                data-date={dateStr}
-              >
-                <div class="gallery-thumb">
-                  <img src={item.data.image} alt={item.data.title} loading="lazy" />
-                </div>
-                <div style="padding: 4px 4px 6px">
-                  <span style="display: block; font-size: 12px; font-weight: 700; color: var(--teal)">
-                    {dateStr}
-                  </span>
-                  <span style="display: block; margin-top: 2px; font-size: 18px; font-weight: 800; letter-spacing: -0.01em">
-                    {item.data.title}
-                  </span>
-                  {item.data.caption && (
-                    <span style="display: block; margin-top: 4px; font-size: 14px; color: var(--soft)">
-                      {item.data.caption}
+      {hasFeatured && (
+        <div class="toolbar">
+          <div class="filter-chips" role="group" aria-label="Filter foto galeri">
+            <button type="button" class="chip" data-gallery-filter="all" aria-pressed="true">Semua</button>
+            <button type="button" class="chip" data-gallery-filter="featured" aria-pressed="false">Sorotan</button>
+          </div>
+        </div>
+      )}
+
+      {items.length > 0 ? (
+        <div class="card-grid three">
+          {
+            items.map((item) => {
+              const dateStr = formatDateId(item.data.date);
+              return (
+                <button
+                  type="button"
+                  class="gallery-card"
+                  data-gallery-item
+                  data-featured={item.data.featured ? 'true' : 'false'}
+                  data-src={item.data.image}
+                  data-title={item.data.title}
+                  data-caption={item.data.caption ?? ''}
+                  data-date={dateStr}
+                >
+                  <div class="gallery-thumb">
+                    <img src={item.data.image} alt={item.data.title} loading="lazy" />
+                  </div>
+                  <div style="padding: 4px 4px 6px">
+                    <span style="display: block; font-size: 12px; font-weight: 700; color: var(--teal)">
+                      {dateStr}
                     </span>
-                  )}
-                </div>
-              </button>
-            );
-          })
-        }
-      </div>
+                    <span style="display: block; margin-top: 2px; font-size: 18px; font-weight: 800; letter-spacing: -0.01em">
+                      {item.data.title}
+                    </span>
+                    {item.data.caption && (
+                      <span style="display: block; margin-top: 4px; font-size: 14px; color: var(--soft)">
+                        {item.data.caption}
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })
+          }
+        </div>
+      ) : (
+        <div class="empty-state">
+          <p style="margin: 0">Belum ada dokumentasi kegiatan yang ditambahkan.</p>
+        </div>
+      )}
     </div>
   </section>
 
@@ -94,6 +111,7 @@ const items = (await getCollection('gallery')).sort(
   </dialog>
 
   <script>
+    const filterBtns = document.querySelectorAll<HTMLButtonElement>('[data-gallery-filter]');
     const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gallery-item]'));
     const dialog = document.getElementById('gallery-lightbox') as HTMLDialogElement | null;
     const lbImg = dialog?.querySelector<HTMLImageElement>('[data-lb-img]');
@@ -105,10 +123,13 @@ const items = (await getCollection('gallery')).sort(
 
     let currentIndex = 0;
 
+    const getVisibleCards = () => cards.filter((c) => !c.hidden);
+
     const showItem = (index: number) => {
-      if (!cards.length || !dialog || !lbImg || !lbTitle || !lbCaption || !lbDate) return;
-      currentIndex = (index + cards.length) % cards.length;
-      const item = cards[currentIndex];
+      const visible = getVisibleCards();
+      if (!visible.length || !dialog || !lbImg || !lbTitle || !lbCaption || !lbDate) return;
+      currentIndex = (index + visible.length) % visible.length;
+      const item = visible[currentIndex];
       const title = item.dataset.title || '';
       const caption = item.dataset.caption || '';
       const src = item.dataset.src || '';
@@ -122,10 +143,24 @@ const items = (await getCollection('gallery')).sort(
       lbDate.textContent = date;
     };
 
+    for (const btn of filterBtns) {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.galleryFilter || 'all';
+        for (const b of filterBtns) {
+          b.setAttribute('aria-pressed', b.dataset.galleryFilter === mode ? 'true' : 'false');
+        }
+        for (const card of cards) {
+          card.hidden = mode === 'featured' && card.dataset.featured !== 'true';
+        }
+      });
+    }
+
     for (const card of cards) {
       card.addEventListener('click', () => {
         if (!dialog) return;
-        const idx = Number(card.dataset.index || '0');
+        const visible = getVisibleCards();
+        const idx = visible.indexOf(card);
+        if (idx === -1) return;
         showItem(idx);
         dialog.showModal();
       });

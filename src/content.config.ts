@@ -1,6 +1,12 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
+const withFallback = (fallback: string) =>
+  z
+    .string()
+    .nullish()
+    .transform((v) => (v && v.trim() ? v : fallback));
+
 const settings = defineCollection({
   loader: glob({ pattern: 'settings.json', base: './src/content/site' }),
   schema: z.object({
@@ -8,8 +14,21 @@ const settings = defineCollection({
     tagline: z.string(),
     subtitle: z.string(),
     site_description: z.string(),
-    join_url: z.string().default('#'),
-    suggest_url: z.string().default('#'),
+    logo: withFallback('/images/brand/logo.png'),
+    logo_white: withFallback('/images/brand/logo-white.png'),
+    hero_door_left: withFallback('/images/brand/door-left.png'),
+    hero_door_right: withFallback('/images/brand/door-right.png'),
+    og_image: withFallback('/images/brand/logo.png'),
+    search_placeholder: withFallback('Coba: paspor, rumah sakit, air panas'),
+    doors_heading: withFallback('Butuh apa hari ini?'),
+    doors_lead: withFallback('Pilih satu kategori. Isinya kami rangkum dari situs resmi dan media lokal.'),
+    map_heading: withFallback('Jelajahi 12 kecamatan'),
+    map_lead: withFallback(
+      'Ketuk kecamatan untuk melihat apa saja yang ada di sana. Pilar menandai jumlah layanan dan tempat wisata, dinding oranye adalah garis khatulistiwa.'
+    ),
+    projects_heading: withFallback('Yang sedang kami bangun'),
+    join_url: withFallback('#'),
+    suggest_url: withFallback('#'),
     community_heading: z.string(),
     community_description: z.string(),
     socials: z.array(
@@ -17,6 +36,27 @@ const settings = defineCollection({
         name: z.string(),
         url: z.string(),
       })
+    ),
+    projects_page_title: withFallback('Project Pasamandev'),
+    projects_page_lead: withFallback(
+      'Website, peta terbuka, dan alat bantu yang dibangun dan dirawat bersama warga serta developer Pasaman.'
+    ),
+    projects_page_description: withFallback(
+      'Daftar project digital, peta data terbuka, dan aplikasi komunitas yang dikerjakan Pasamandev.'
+    ),
+    articles_page_title: withFallback('Artikel & Catatan'),
+    articles_page_lead: withFallback(
+      'Catatan belajar, perkembangan teknologi, dan pengalaman membangun karya digital dari Pasaman.'
+    ),
+    articles_page_description: withFallback(
+      'Catatan belajar, wawasan teknologi, dan cerita membangun karier IT dari Pasaman bersama Pasamandev.'
+    ),
+    gallery_page_title: withFallback('Galeri Kegiatan'),
+    gallery_page_lead: withFallback(
+      'Potret pertemuan, workshop, ngoding bareng, dan kolaborasi komunitas anak nagari di Kabupaten Pasaman.'
+    ),
+    gallery_page_description: withFallback(
+      'Dokumentasi kegiatan, workshop, meetup, dan kolaborasi komunitas Pasamandev di Pasaman.'
     ),
     footer_location: z.string(),
     footer_disclaimer: z.string(),
@@ -45,17 +85,17 @@ const doors = defineCollection({
     order: z.number(),
     title: z.string(),
     icon: z.enum(['building', 'heart', 'mountain', 'news', 'chart']),
-    size: z.enum(['normal', 'small']).default('normal'),
+    size: z.enum(['normal', 'small']).nullish(),
     line: z.string(),
     intro: z.string(),
     items: z.array(
       z.object({
         title: z.string(),
         description: z.string(),
-        url: z.string().optional(),
-        domain: z.string().optional(),
-        tel: z.string().optional(),
-        kecamatan: z.string().optional(),
+        url: z.string().nullish(),
+        domain: z.string().nullish(),
+        tel: z.string().nullish(),
+        kecamatan: z.string().nullish(),
       })
     ),
   }),
@@ -70,9 +110,15 @@ const kecamatan = defineCollection({
     name: z.string(),
     lat: z.number(),
     lon: z.number(),
-    center: z.string().default(''),
+    center: z
+      .string()
+      .nullish()
+      .transform((v) => v ?? ''),
     desc: z.string(),
-    spots: z.array(z.string()).default([]),
+    spots: z
+      .array(z.string())
+      .nullish()
+      .transform((v) => v ?? []),
   }),
 });
 
@@ -84,19 +130,26 @@ const projects = defineCollection({
     excerpt: z.string(),
     project_type: z.enum(['web_app', 'mobile_app', 'open_source', 'data', 'ui_ux']),
     status: z.enum(['building', 'beta', 'active', 'completed', 'planning', 'maintenance']),
-    featured: z.boolean().default(false),
-    cover: z.string().optional(),
-    demo_url: z.string().optional(),
-    repo_url: z.string().optional(),
-    features: z.array(z.string()).optional(),
+    featured: z
+      .boolean()
+      .nullish()
+      .transform((v) => v ?? false),
+    cover: z.string().nullish(),
+    demo_url: z.string().nullish(),
+    repo_url: z.string().nullish(),
+    features: z
+      .array(z.string())
+      .nullish()
+      .transform((v) => v ?? []),
     tech_stack: z
       .array(
         z.object({
           name: z.string(),
-          logo: z.string().optional(),
+          logo: z.string().nullish(),
         })
       )
-      .optional(),
+      .nullish()
+      .transform((v) => v ?? []),
   }),
 });
 
@@ -107,9 +160,12 @@ const articles = defineCollection({
     date: z.coerce.date(),
     excerpt: z.string(),
     category: z.enum(['karier', 'belajar', 'produk', 'teknologi']),
-    author_name: z.string().default('Tim Pasamandev'),
-    featured: z.boolean().default(false),
-    featured_image: z.string().optional(),
+    author_name: withFallback('Tim Pasamandev'),
+    featured: z
+      .boolean()
+      .nullish()
+      .transform((v) => v ?? false),
+    featured_image: z.string().nullish(),
   }),
 });
 
@@ -119,8 +175,11 @@ const gallery = defineCollection({
     title: z.string(),
     date: z.coerce.date(),
     image: z.string(),
-    caption: z.string().optional(),
-    featured: z.boolean().default(false),
+    caption: z.string().nullish(),
+    featured: z
+      .boolean()
+      .nullish()
+      .transform((v) => v ?? false),
   }),
 });
 

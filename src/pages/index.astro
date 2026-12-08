@@ -86,7 +86,7 @@ const clientPayload = {
         <h1 class="word fade d1">{settings.site_name}</h1>
         <img
           class="door door-l"
-          src="/images/brand/door-left.png"
+          src={settings.hero_door_left}
           alt=""
           width="200"
           height="218"
@@ -94,7 +94,7 @@ const clientPayload = {
         />
         <img
           class="door door-r"
-          src="/images/brand/door-right.png"
+          src={settings.hero_door_right}
           alt=""
           width="200"
           height="218"
@@ -131,7 +131,7 @@ const clientPayload = {
             id="q"
             type="search"
             autocomplete="off"
-            placeholder="Coba: paspor, rumah sakit, air panas"
+            placeholder={settings.search_placeholder}
             data-search-input
           />
           <button
@@ -150,8 +150,8 @@ const clientPayload = {
 
   <section id="butuh" class="sec" style="padding-top: 12px">
     <div class="wrap">
-      <h2 class="h2">Butuh apa hari ini?</h2>
-      <p class="lead">Pilih satu kategori. Isinya kami rangkum dari situs resmi dan media lokal.</p>
+      <h2 class="h2">{settings.doors_heading}</h2>
+      <p class="lead">{settings.doors_lead}</p>
 
       <div class="dir-shell">
         <div class="dir-tabs" role="tablist" aria-label="Kategori informasi Pasaman">
@@ -250,10 +250,8 @@ const clientPayload = {
     style="background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)"
   >
     <div class="wrap">
-      <h2 class="h2">Jelajahi 12 kecamatan</h2>
-      <p class="lead">
-        Ketuk kecamatan untuk melihat apa saja yang ada di sana. Pilar menandai jumlah layanan dan tempat wisata, dinding oranye adalah garis khatulistiwa.
-      </p>
+      <h2 class="h2">{settings.map_heading}</h2>
+      <p class="lead">{settings.map_lead}</p>
 
       <div class="mapgrid" style="margin-top: 28px">
         <div>
@@ -519,7 +517,7 @@ const clientPayload = {
     <div class="wrap cgrid">
       <div>
         <img
-          src="/images/brand/logo-white.png"
+          src={settings.logo_white}
           alt=""
           width="40"
           height="43"
@@ -554,7 +552,7 @@ const clientPayload = {
 
       <div>
         <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px">
-          <p style="margin: 0; font-size: 15px; font-weight: 700">Yang sedang kami bangun</p>
+          <p style="margin: 0; font-size: 15px; font-weight: 700">{settings.projects_heading}</p>
           <a href="/project" style="font-size: 14px; font-weight: 600; color: #F2A06D; text-decoration: none">
             Semua project
           </a>
@@ -562,21 +560,27 @@ const clientPayload = {
 
         <div class="projects">
           {
-            featuredProjects.map((project) => (
-              <a class="proj" href={`/project/${project.id}`}>
-                <span>
-                  <span class="proj-title" style="display: block; font-size: 18px; font-weight: 700">
-                    {project.data.title}
+            featuredProjects.length > 0 ? (
+              featuredProjects.map((project) => (
+                <a class="proj" href={`/project/${project.id}`}>
+                  <span>
+                    <span class="proj-title" style="display: block; font-size: 18px; font-weight: 700">
+                      {project.data.title}
+                    </span>
+                    <span style="display: block; font-size: 15px; color: #B7C2BB">
+                      {project.data.excerpt}
+                    </span>
                   </span>
-                  <span style="display: block; font-size: 15px; color: #B7C2BB">
-                    {project.data.excerpt}
+                  <span style="font-size: 14px; font-weight: 700; color: #F2A06D">
+                    {PROJECT_STATUS_LABELS[project.data.status] ?? project.data.status}
                   </span>
-                </span>
-                <span style="font-size: 14px; font-weight: 700; color: #F2A06D">
-                  {PROJECT_STATUS_LABELS[project.data.status] ?? project.data.status}
-                </span>
-              </a>
-            ))
+                </a>
+              ))
+            ) : (
+              <p style="margin: 12px 0 0; font-size: 15px; color: #B7C2BB">
+                Belum ada project unggulan yang ditampilkan.
+              </p>
+            )
           }
         </div>
 
@@ -1171,7 +1175,12 @@ const clientPayload = {
           p.style.cssText = 'margin: 0; padding: 16px 18px; font-size: 15px; color: var(--soft)';
           p.append(`Tidak ada hasil untuk "${raw}". Coba kata kunci lain seperti "paspor" atau "bonjol", atau `);
           const a = document.createElement('a');
-          a.href = '#gabung';
+          const hasExternalSuggest = payload.suggestUrl.startsWith('http');
+          a.href = hasExternalSuggest ? payload.suggestUrl : '#gabung';
+          if (hasExternalSuggest) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          }
           a.style.fontWeight = '700';
           a.textContent = 'usulkan informasinya';
           p.appendChild(a);

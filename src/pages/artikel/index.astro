@@ -1,24 +1,26 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ARTICLE_CATEGORY_LABELS, formatDateId } from '../../data/labels';
 
+const settings = (await getEntry('settings', 'settings'))?.data;
 const articles = (await getCollection('articles')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
 
+const hasFeatured = articles.some((a) => a.data.featured);
 const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category)));
 ---
 
 <BaseLayout
   title="Artikel"
-  description="Catatan belajar, wawasan teknologi, dan cerita membangun karier IT dari Pasaman bersama Pasamandev."
+  description={settings?.articles_page_description ?? 'Catatan belajar, wawasan teknologi, dan cerita membangun karier IT dari Pasaman bersama Pasamandev.'}
 >
   <section class="page-head">
     <div class="wrap">
-      <h1 class="page-title">Artikel & Catatan</h1>
+      <h1 class="page-title">{settings?.articles_page_title ?? 'Artikel & Catatan'}</h1>
       <p class="lead">
-        Catatan belajar, perkembangan teknologi, dan pengalaman membangun karya digital dari Pasaman.
+        {settings?.articles_page_lead ?? 'Catatan belajar, perkembangan teknologi, dan pengalaman membangun karya digital dari Pasaman.'}
       </p>
     </div>
   </section>
@@ -28,6 +30,13 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
       <div class="toolbar">
         <div class="filter-chips" role="group" aria-label="Filter kategori artikel">
           <button type="button" class="chip" data-filter-cat="all" aria-pressed="true">Semua</button>
+          {
+            hasFeatured && (
+              <button type="button" class="chip" data-filter-cat="featured" aria-pressed="false">
+                Pilihan
+              </button>
+            )
+          }
           {
             categoriesPresent.map((cat) => (
               <button type="button" class="chip" data-filter-cat={cat} aria-pressed="false">
@@ -62,6 +71,7 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
               class="card"
               data-article-card
               data-category={article.data.category}
+              data-featured={article.data.featured ? 'true' : 'false'}
               data-haystack={`${article.data.title} ${article.data.excerpt}`.toLowerCase()}
             >
               {article.data.featured_image && (
@@ -89,16 +99,22 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
         }
       </div>
 
-      <div class="empty-state" data-article-empty hidden style="margin-top: 18px">
-        <p style="margin: 0">Tidak ada artikel yang sesuai dengan kata kunci atau kategori yang dipilih.</p>
-        <button
-          type="button"
-          class="act"
-          data-article-reset
-          style="margin-top: 14px"
-        >
-          Tampilkan semua artikel
-        </button>
+      <div class="empty-state" data-article-empty hidden={articles.length > 0} style="margin-top: 18px">
+        <p style="margin: 0">
+          {articles.length === 0
+            ? 'Belum ada artikel yang diterbitkan.'
+            : 'Tidak ada artikel yang sesuai dengan kata kunci atau kategori yang dipilih.'}
+        </p>
+        {articles.length > 0 && (
+          <button
+            type="button"
+            class="act"
+            data-article-reset
+            style="margin-top: 14px"
+          >
+            Tampilkan semua artikel
+          </button>
+        )}
       </div>
     </div>
   </section>
@@ -117,7 +133,9 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
       let visibleCount = 0;
 
       for (const card of articleCards) {
-        const matchCat = activeCat === 'all' || card.dataset.category === activeCat;
+        const matchCat =
+          activeCat === 'all' ||
+          (activeCat === 'featured' ? card.dataset.featured === 'true' : card.dataset.category === activeCat);
         const matchQuery = !q || (card.dataset.haystack || '').includes(q);
         const show = matchCat && matchQuery;
         card.hidden = !show;

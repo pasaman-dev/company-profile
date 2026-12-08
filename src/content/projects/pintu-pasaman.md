@@ -5,7 +5,7 @@ excerpt: "Halaman ini: direktori dan peta Pasaman"
 project_type: "web_app"
 status: "building"
 featured: true
-demo_url: "https://pasamandev.id"
+demo_url: "https://pasamandev.com"
 repo_url: "https://github.com/pasaman-dev/company-profile"
 features:
   - "Direktori 5 pintu layanan utama: Pemerintahan, Kesehatan, Wisata, Kabar, dan Data"
@@ -16,7 +16,7 @@ tech_stack:
   - name: "Astro"
   - name: "TypeScript"
   - name: "Sveltia CMS"
-  - name: "Cloudflare Pages"
+  - name: "Cloudflare Workers"
 ---
 **Pintu Pasaman** adalah portal terbuka yang kami rawat di Pasamandev agar warga, perantau, dan pendatang bisa menemukan informasi penting seputar Kabupaten Pasaman dalam satu halaman.
 

@@ -1,10 +1,11 @@
 ---
 interface Props {
   siteName: string;
+  logoSrc: string;
   joinUrl: string;
 }
 
-const { siteName, joinUrl } = Astro.props;
+const { siteName, logoSrc, joinUrl } = Astro.props;
 const pathname = Astro.url.pathname;
 const isExternalJoin = joinUrl.startsWith('http');
 
@@ -25,7 +26,7 @@ const isCurrent = (match: string) =>
   <div class="wrap bar">
     <a href="/" class="brand-link">
       <img
-        src="/images/brand/logo.png"
+        src={logoSrc}
         alt=""
         width="26"
         height="28"
