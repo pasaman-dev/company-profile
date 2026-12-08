@@ -3,7 +3,7 @@ import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DoorIcon from '../components/DoorIcon.astro';
 import { COUNTY_OUTLINE_PATH, KECAMATAN_GEOMETRY, TOPO_PATH } from '../data/pasaman-map';
-import { PROJECT_STATUS_LABELS } from '../data/labels';
+import { ARTICLE_CATEGORY_LABELS, PROJECT_STATUS_LABELS } from '../data/labels';
 
 const settingsEntry = await getEntry('settings', 'settings');
 const settings = settingsEntry!.data;
@@ -13,10 +13,16 @@ const facts = factsEntry!.data;
 
 const doorEntries = (await getCollection('doors')).sort((a, b) => a.data.order - b.data.order);
 const kecEntries = (await getCollection('kecamatan')).sort((a, b) => a.data.order - b.data.order);
-const featuredProjects = (await getCollection('projects'))
-  .filter((p) => p.data.featured)
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 4);
+const allProjects = (await getCollection('projects')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const featuredProjects = allProjects.filter((p) => p.data.featured).slice(0, 4);
+const allArticles = (await getCollection('articles')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const allGallery = (await getCollection('gallery')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
 
 const kecById = new Map(kecEntries.map((k) => [k.data.id, k.data]));
 
@@ -65,6 +71,23 @@ const isExternal = (url: string) => url.startsWith('http');
 const clientPayload = {
   doors: doorEntries.map((d) => d.data),
   kecamatan: kecEntries.map((k) => k.data),
+  projects: allProjects.map((p) => ({
+    id: p.id,
+    title: p.data.title,
+    excerpt: p.data.excerpt,
+    tech: (p.data.tech_stack ?? []).map((t) => t.name),
+  })),
+  articles: allArticles.map((a) => ({
+    id: a.id,
+    title: a.data.title,
+    excerpt: a.data.excerpt,
+    category: ARTICLE_CATEGORY_LABELS[a.data.category] ?? a.data.category,
+    author: a.data.author_name,
+  })),
+  gallery: allGallery.map((g) => ({
+    title: g.data.title,
+    caption: g.data.caption ?? '',
+  })),
   mapGeo: KECAMATAN_GEOMETRY.map((g) => ({
     id: g.id,
     path: g.path,
@@ -641,12 +664,32 @@ const clientPayload = {
       cat: 'layanan' | 'wisata';
       dot: string;
     }
+    interface SearchProject {
+      id: string;
+      title: string;
+      excerpt: string;
+      tech: string[];
+    }
+    interface SearchArticle {
+      id: string;
+      title: string;
+      excerpt: string;
+      category: string;
+      author: string;
+    }
+    interface SearchGallery {
+      title: string;
+      caption: string;
+    }
 
     const dataEl = document.getElementById('pintu-data');
     if (dataEl?.textContent) {
       const payload = JSON.parse(dataEl.textContent) as {
         doors: Door[];
         kecamatan: Kecamatan[];
+        projects: SearchProject[];
+        articles: SearchArticle[];
+        gallery: SearchGallery[];
         mapGeo: { id: string; path: string; pinX: number; pinY: number }[];
         suggestUrl: string;
       };
@@ -941,14 +984,23 @@ const clientPayload = {
         }
         if (kecDescEl) kecDescEl.textContent = k.desc;
 
-        const hereSel: HereEntry[] =
-          here[k.id] ||
-          (k.spots || []).map((spot) => ({
-            t: spot,
-            kind: 'Sorotan',
-            cat: 'wisata',
-            dot: 'var(--orange)',
-          }));
+        const allForKec = here[k.id] || [];
+        const spotEntries: HereEntry[] = (k.spots || []).map((spot) => ({
+          t: spot,
+          kind: 'Sorotan',
+          cat: 'wisata',
+          dot: 'var(--orange)',
+        }));
+
+        let hereSel: HereEntry[];
+        if (activeLayer === 'layanan') {
+          hereSel = allForKec.filter((h) => h.cat === 'layanan');
+        } else if (activeLayer === 'wisata') {
+          const w = allForKec.filter((h) => h.cat === 'wisata');
+          hereSel = w.length > 0 ? w : spotEntries;
+        } else {
+          hereSel = allForKec.length > 0 ? allForKec : spotEntries;
+        }
 
         if (kecHereWrap && kecHereList) {
           kecHereWrap.hidden = hereSel.length === 0;
@@ -1118,6 +1170,7 @@ const clientPayload = {
             b.setAttribute('aria-pressed', b.dataset.layerBtn === val ? 'true' : 'false');
           }
           renderPins();
+          selectKec(activeKecId);
         });
       }
 
@@ -1134,7 +1187,15 @@ const clientPayload = {
           return;
         }
 
-        const matches: { door: string; t: string; d: string; href: string; ext: boolean; kec?: string }[] = [];
+        const matches: {
+          door: string;
+          t: string;
+          d: string;
+          href: string;
+          ext: boolean;
+          kec?: string;
+          doorId?: string;
+        }[] = [];
 
         for (const d of payload.doors) {
           for (const it of d.items) {
@@ -1142,20 +1203,23 @@ const clientPayload = {
             const hay = `${it.title} ${it.description} ${d.title} ${kName}`.toLowerCase();
             if (hay.includes(ql)) {
               const ext = Boolean(it.url);
+              const href = it.url || (it.tel ? `tel:${it.tel}` : it.kecamatan ? '#peta' : '#butuh');
               matches.push({
                 door: d.title,
                 t: it.title,
                 d: it.description,
-                href: it.url || (it.tel ? `tel:${it.tel}` : '#peta'),
+                href,
                 ext,
-                kec: ext ? undefined : it.kecamatan,
+                kec: ext ? undefined : it.kecamatan || undefined,
+                doorId: !it.url && !it.tel && !it.kecamatan ? d.id : undefined,
               });
             }
           }
         }
 
         for (const k of payload.kecamatan) {
-          if (k.name.toLowerCase().includes(ql) || k.desc.toLowerCase().includes(ql)) {
+          const hay = `${k.name} ${k.desc} ${k.center} ${(k.spots || []).join(' ')}`.toLowerCase();
+          if (hay.includes(ql)) {
             matches.push({
               door: 'Kecamatan',
               t: k.name,
@@ -1167,7 +1231,46 @@ const clientPayload = {
           }
         }
 
-        const top = matches.slice(0, 6);
+        for (const p of payload.projects || []) {
+          const hay = `${p.title} ${p.excerpt} ${p.tech.join(' ')}`.toLowerCase();
+          if (hay.includes(ql)) {
+            matches.push({
+              door: 'Project',
+              t: p.title,
+              d: p.excerpt,
+              href: `/project/${p.id}`,
+              ext: false,
+            });
+          }
+        }
+
+        for (const a of payload.articles || []) {
+          const hay = `${a.title} ${a.excerpt} ${a.category} ${a.author}`.toLowerCase();
+          if (hay.includes(ql)) {
+            matches.push({
+              door: 'Artikel',
+              t: a.title,
+              d: a.excerpt,
+              href: `/artikel/${a.id}`,
+              ext: false,
+            });
+          }
+        }
+
+        for (const g of payload.gallery || []) {
+          const hay = `${g.title} ${g.caption}`.toLowerCase();
+          if (hay.includes(ql)) {
+            matches.push({
+              door: 'Galeri',
+              t: g.title,
+              d: g.caption || 'Dokumentasi kegiatan komunitas',
+              href: '/galeri',
+              ext: false,
+            });
+          }
+        }
+
+        const top = matches.slice(0, 8);
         const frag = document.createDocumentFragment();
 
         if (top.length === 0) {
@@ -1197,7 +1300,16 @@ const clientPayload = {
             }
             if (r.kec) {
               const targetKec = r.kec;
-              a.addEventListener('click', () => selectKec(targetKec));
+              a.addEventListener('click', () => {
+                selectKec(targetKec);
+                searchResults.hidden = true;
+              });
+            } else if (r.doorId) {
+              const targetDoor = r.doorId;
+              a.addEventListener('click', () => {
+                renderDoor(targetDoor);
+                searchResults.hidden = true;
+              });
             }
 
             const sDoor = document.createElement('span');
@@ -1235,6 +1347,12 @@ const clientPayload = {
       });
 
       searchInput?.addEventListener('input', () => renderSearch(searchInput.value));
+      searchInput?.addEventListener('search', () => renderSearch(searchInput.value));
+      searchInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && searchResults) {
+          searchResults.hidden = true;
+        }
+      });
     }
   </script>
 </BaseLayout>

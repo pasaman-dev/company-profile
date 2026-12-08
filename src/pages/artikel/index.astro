@@ -65,37 +65,39 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
 
       <div class="card-grid" data-article-grid>
         {
-          articles.map((article) => (
-            <a
-              href={`/artikel/${article.id}`}
-              class="card"
-              data-article-card
-              data-category={article.data.category}
-              data-featured={article.data.featured ? 'true' : 'false'}
-              data-haystack={`${article.data.title} ${article.data.excerpt}`.toLowerCase()}
-            >
-              {article.data.featured_image && (
-                <div class="card-media">
-                  <img src={article.data.featured_image} alt={article.data.title} loading="lazy" />
+          articles.map((article) => {
+            const catLabel = ARTICLE_CATEGORY_LABELS[article.data.category] ?? article.data.category;
+            const haystack = `${article.data.title} ${article.data.excerpt} ${article.data.author_name} ${catLabel}`.toLowerCase();
+            return (
+              <a
+                href={`/artikel/${article.id}`}
+                class="card"
+                data-article-card
+                data-category={article.data.category}
+                data-featured={article.data.featured ? 'true' : 'false'}
+                data-haystack={haystack}
+              >
+                {article.data.featured_image && (
+                  <div class="card-media">
+                    <img src={article.data.featured_image} alt={article.data.title} loading="lazy" />
+                  </div>
+                )}
+                <div class="badge-row">
+                  <span class="badge">{catLabel}</span>
+                  <span style="font-size: 13px; color: var(--soft)">
+                    {formatDateId(article.data.date)}
+                  </span>
                 </div>
-              )}
-              <div class="badge-row">
-                <span class="badge">
-                  {ARTICLE_CATEGORY_LABELS[article.data.category] ?? article.data.category}
+                <h2 style="margin: 0; font-size: 22px; line-height: 1.25; font-weight: 800; letter-spacing: -0.02em">
+                  {article.data.title}
+                </h2>
+                <p style="margin: 0; font-size: 15px; color: var(--soft)">{article.data.excerpt}</p>
+                <span style="margin-top: auto; padding-top: 6px; font-size: 13px; font-weight: 600; color: var(--soft)">
+                  Oleh {article.data.author_name}
                 </span>
-                <span style="font-size: 13px; color: var(--soft)">
-                  {formatDateId(article.data.date)}
-                </span>
-              </div>
-              <h2 style="margin: 0; font-size: 22px; line-height: 1.25; font-weight: 800; letter-spacing: -0.02em">
-                {article.data.title}
-              </h2>
-              <p style="margin: 0; font-size: 15px; color: var(--soft)">{article.data.excerpt}</p>
-              <span style="margin-top: auto; padding-top: 6px; font-size: 13px; font-weight: 600; color: var(--soft)">
-                Oleh {article.data.author_name}
-              </span>
-            </a>
-          ))
+              </a>
+            );
+          })
         }
       </div>
 
@@ -156,6 +158,7 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
     }
 
     searchInput?.addEventListener('input', applyFilter);
+    searchInput?.addEventListener('search', applyFilter);
 
     resetBtn?.addEventListener('click', () => {
       activeCat = 'all';
