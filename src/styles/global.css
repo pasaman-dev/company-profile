@@ -449,6 +449,7 @@ body {
   line-height: 1.2;
   font-weight: 700;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .pd .sub {
@@ -456,6 +457,74 @@ body {
   max-width: 48ch;
   font-size: clamp(16px, 1.8vw, 18px);
   color: var(--soft);
+}
+
+.pd .hero-ctas {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.pd .about-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pd .about-row {
+  display: grid;
+  gap: 4px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pd .about-rows li:last-child .about-row {
+  border-bottom: 1px solid var(--line);
+}
+
+.pd .about-row-title {
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.pd .about-row-text {
+  max-width: 52ch;
+  font-size: 15px;
+  color: var(--soft);
+}
+
+.pd .about-row-link {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+.pd .about-row:hover .about-row-title {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.pd .about-row:active .about-row-title {
+  color: var(--teal);
+}
+
+.pd .dir-search {
+  margin-top: 22px;
+  max-width: 620px;
+}
+
+.pd .dir-search .search {
+  margin: 0;
+}
+
+.pd .dir-search .results {
+  margin: 10px 0 0;
 }
 
 .pd .search {
@@ -2061,6 +2130,10 @@ dialog.bottom-sheet[open]:not([data-closing])::backdrop {
   .pd .story {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 24px;
+  }
+  /* Five columns leave ~150-200px each; the full-size figure clipped "3.947,63". */
+  .pd .fact-big {
+    font-size: clamp(30px, 2.9vw, 46px);
   }
   .pd .cgrid {
     display: grid;

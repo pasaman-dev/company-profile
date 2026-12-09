@@ -1,7 +1,7 @@
 ---
 title: "Peta Pasaman Digital"
 date: 2026-11-15
-excerpt: "Peta 12 kecamatan yang diisi bersama warga"
+excerpt: "Peta 12 kecamatan Kabupaten Pasaman dengan titik layanan publik, kesehatan, dan tempat wisata, diisi bersama warga"
 project_type: "data"
 status: "beta"
 featured: true

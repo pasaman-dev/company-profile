@@ -1,7 +1,7 @@
 ---
 title: "Pasaman dalam Data"
 date: 2026-10-20
-excerpt: "Seri konten tentang Pasaman berbasis data"
+excerpt: "Ringkasan data resmi Pasaman dari BPS dan Satu Data Indonesia, ditulis agar mudah dibaca"
 project_type: "data"
 status: "active"
 featured: true

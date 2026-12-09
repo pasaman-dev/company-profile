@@ -11,7 +11,7 @@ export const PROJECT_STATUS_LABELS: Record<string, string> = {
   beta: 'Beta',
   active: 'Berjalan',
   completed: 'Selesai',
-  planning: 'Dalam Perencanaan',
+  planning: 'Dalam perencanaan',
   maintenance: 'Pemeliharaan',
 };
 

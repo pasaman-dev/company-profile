@@ -9,23 +9,80 @@ interface Props {
   title?: string;
   description?: string;
   ogImage?: string | null;
+  ogImageAlt?: string;
+  type?: 'website' | 'article';
+  publishedTime?: Date;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
 }
 
 const settingsEntry = await getEntry('settings', 'settings');
 const settings = settingsEntry?.data;
 const siteName = settings?.site_name ?? 'Pasamandev';
 const logoSrc = settings?.logo || '/images/brand/logo.png';
+const siteUrl = Astro.site ?? new URL('https://pasamandev.com');
 
 const {
   title,
   description = settings?.site_description ?? '',
   ogImage,
+  ogImageAlt,
+  type = 'website',
+  publishedTime,
+  noindex = false,
+  jsonLd = [],
 } = Astro.props;
 
-const resolvedOgImage = ogImage || settings?.og_image || logoSrc;
-const pageTitle = title ? `${title} · ${siteName}` : `Pintu Pasaman: ${siteName}`;
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://pasamandev.com').toString();
-const ogImageUrl = new URL(resolvedOgImage, Astro.site ?? 'https://pasamandev.com').toString();
+const defaultOgImage = settings?.og_image || logoSrc;
+const resolvedOgImage = ogImage || defaultOgImage;
+// The default logo is portrait, so only page images or a custom OG image get the wide card.
+const hasWideImage = Boolean(ogImage) || defaultOgImage !== logoSrc;
+const pageTitle = title
+  ? `${title} · ${siteName}`
+  : settings?.home_title || `${siteName}: Komunitas Digital Anak Nagari Pasaman`;
+const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
+const ogImageUrl = new URL(resolvedOgImage, siteUrl).toString();
+const resolvedImageAlt = ogImageAlt || (ogImage ? title ?? siteName : `Logo ${siteName}`);
+const homeUrl = new URL('/', siteUrl).toString();
+const organizationId = `${homeUrl}#organization`;
+
+const sameAs = (settings?.socials ?? [])
+  .map((s) => s.url)
+  .filter((url) => url.startsWith('http'));
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': organizationId,
+      name: siteName,
+      url: homeUrl,
+      logo: new URL(logoSrc, siteUrl).toString(),
+      description: settings?.site_description,
+      areaServed: {
+        '@type': 'AdministrativeArea',
+        name: 'Kabupaten Pasaman, Sumatera Barat',
+      },
+      address: {
+        '@type': 'PostalAddress',
+        addressRegion: 'Sumatera Barat',
+        addressLocality: 'Pasaman',
+        addressCountry: 'ID',
+      },
+      ...(sameAs.length > 0 ? { sameAs } : {}),
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${homeUrl}#website`,
+      name: siteName,
+      url: homeUrl,
+      inLanguage: 'id-ID',
+      publisher: { '@id': organizationId },
+    },
+    ...jsonLd,
+  ],
+};
 ---
 
 <!doctype html>
@@ -47,18 +104,39 @@ const ogImageUrl = new URL(resolvedOgImage, Astro.site ?? 'https://pasamandev.co
     </script>
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" href={logoSrc} />
+    <meta
+      name="robots"
+      content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'}
+    />
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
+    {settings?.google_site_verification && (
+      <meta name="google-site-verification" content={settings.google_site_verification} />
+    )}
+    <link rel="icon" type="image/png" href={logoSrc} />
+    <link rel="apple-touch-icon" href={logoSrc} />
+    <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#EEF1E4" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101A16" />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="id_ID" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content={resolvedImageAlt} />
+    {type === 'article' && publishedTime && (
+      <meta property="article:published_time" content={publishedTime.toISOString()} />
+    )}
 
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content={hasWideImage ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={resolvedImageAlt} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

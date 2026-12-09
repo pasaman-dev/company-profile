@@ -67,6 +67,31 @@ const initialHere =
   initialKec.spots.map((s) => ({ t: s, kind: 'Sorotan', cat: 'wisata' as const, dot: 'var(--orange)' }));
 
 const isExternal = (url: string) => url.startsWith('http');
+const isSet = (url: string | null | undefined) => Boolean(url && url.trim() && url !== '#');
+const hasJoinUrl = isSet(settings.join_url);
+const hasSuggestUrl = isSet(settings.suggest_url);
+const activeSocials = settings.socials.filter((soc) => isSet(soc.url));
+
+const aboutRows = [
+  {
+    title: 'Belajar bareng',
+    text: 'Meetup, ngoding bareng, sharing session, dan workshop. Pemula boleh ikut.',
+    href: '/galeri/',
+    label: 'Galeri kegiatan',
+  },
+  {
+    title: 'Berbagi lewat tulisan',
+    text: 'Catatan belajar coding, karier IT, dan perkembangan teknologi, ditulis dari Pasaman.',
+    href: '/artikel/',
+    label: 'Artikel',
+  },
+  {
+    title: 'Membangun untuk nagari',
+    text: 'Direktori layanan, peta 12 kecamatan, dan ringkasan data Pasaman yang bisa dipakai siapa saja. Kami juga mengerjakan website untuk mitra lokal.',
+    href: '/project/',
+    label: 'Project',
+  },
+];
 
 const clientPayload = {
   doors: doorEntries.map((d) => d.data),
@@ -128,7 +153,53 @@ const clientPayload = {
       <p class="tagline fade d2">{settings.tagline}</p>
       <p class="sub fade d3">{settings.subtitle}</p>
 
-      <div class="fade d4">
+      <div class="hero-ctas fade d4">
+        {hasJoinUrl ? (
+          <a
+            href={settings.join_url}
+            class="btn btn-primary"
+            target={isExternal(settings.join_url) ? '_blank' : undefined}
+            rel={isExternal(settings.join_url) ? 'noopener noreferrer' : undefined}
+          >
+            Gabung komunitas
+          </a>
+        ) : (
+          <a href="#komunitas" class="btn btn-primary">Tentang Pasamandev</a>
+        )}
+        <a href="#butuh" class="btn btn-secondary">Cari info Pasaman</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="komunitas" class="sec about" style="background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)">
+    <div class="wrap cgrid">
+      <div data-reveal>
+        <h2 class="h2">{settings.about_heading}</h2>
+        <p class="lead" style="margin-top: 16px">{settings.about_description}</p>
+      </div>
+
+      <ul class="about-rows" data-reveal style="--reveal-delay: 80ms">
+        {
+          aboutRows.map((row) => (
+            <li>
+              <a class="about-row" href={row.href}>
+                <span class="about-row-title">{row.title}</span>
+                <span class="about-row-text">{row.text}</span>
+                <span class="about-row-link">{row.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id="butuh" class="sec">
+    <div class="wrap">
+      <h2 class="h2">{settings.doors_heading}</h2>
+      <p class="lead">{settings.doors_lead}</p>
+
+      <div class="dir-search">
         <form class="search" role="search" data-search-form>
           <svg
             aria-hidden="true"
@@ -145,7 +216,7 @@ const clientPayload = {
             <path d="M20 20l-3.5-3.5" />
           </svg>
           <label for="q" class="sr-only">
-            Cari di Pasaman
+            Cari di Pintu Pasaman
           </label>
           <input
             id="q"
@@ -161,13 +232,6 @@ const clientPayload = {
 
         <div class="results" role="region" aria-live="polite" aria-label="Hasil pencarian" data-search-results hidden></div>
       </div>
-    </div>
-  </section>
-
-  <section id="butuh" class="sec" style="padding-top: 12px">
-    <div class="wrap">
-      <h2 class="h2">{settings.doors_heading}</h2>
-      <p class="lead">{settings.doors_lead}</p>
 
       <div class="dir-shell" data-reveal>
         <div class="dir-tabs" role="tablist" aria-label="Kategori informasi Pasaman">
@@ -531,15 +595,17 @@ const clientPayload = {
               </ul>
             </div>
 
-            <a
-              href={settings.suggest_url === '#' ? '#komunitas' : settings.suggest_url}
-              target={isExternal(settings.suggest_url) ? '_blank' : undefined}
-              rel={isExternal(settings.suggest_url) ? 'noopener noreferrer' : undefined}
-              data-kec-suggest
-              style="display: inline-block; margin-top: 16px; padding: 10px 0; font-size: 15px; font-weight: 700; color: var(--teal)"
-            >
-              Tahu tempat lain di {initialKec.name}? Usulkan
-            </a>
+            {hasSuggestUrl && (
+              <a
+                href={settings.suggest_url}
+                target={isExternal(settings.suggest_url) ? '_blank' : undefined}
+                rel={isExternal(settings.suggest_url) ? 'noopener noreferrer' : undefined}
+                data-kec-suggest
+                style="display: inline-block; margin-top: 16px; padding: 10px 0; font-size: 15px; font-weight: 700; color: var(--teal)"
+              >
+                Tahu tempat lain di {initialKec.name}? Usulkan
+              </a>
+            )}
           </div>
         </div>
       </div>
@@ -584,15 +650,17 @@ const clientPayload = {
         </ul>
       </div>
 
-      <a
-        href={settings.suggest_url === '#' ? '#komunitas' : settings.suggest_url}
-        target={isExternal(settings.suggest_url) ? '_blank' : undefined}
-        rel={isExternal(settings.suggest_url) ? 'noopener noreferrer' : undefined}
-        data-bs-suggest
-        style="display: inline-block; margin-top: 16px; padding: 10px 0; font-size: 15px; font-weight: 700; color: var(--teal)"
-      >
-        Tahu tempat lain di {initialKec.name}? Usulkan
-      </a>
+      {hasSuggestUrl && (
+        <a
+          href={settings.suggest_url}
+          target={isExternal(settings.suggest_url) ? '_blank' : undefined}
+          rel={isExternal(settings.suggest_url) ? 'noopener noreferrer' : undefined}
+          data-bs-suggest
+          style="display: inline-block; margin-top: 16px; padding: 10px 0; font-size: 15px; font-weight: 700; color: var(--teal)"
+        >
+          Tahu tempat lain di {initialKec.name}? Usulkan
+        </a>
+      )}
     </div>
   </dialog>
 
@@ -616,7 +684,7 @@ const clientPayload = {
     </div>
   </section>
 
-  <section id="komunitas" class="band sec">
+  <section id="gabung" class="band sec">
     <div class="wrap cgrid">
       <div data-reveal>
         <img
@@ -631,8 +699,8 @@ const clientPayload = {
           {settings.community_description}
         </p>
 
-        <div id="gabung" style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px">
-          {settings.join_url && settings.join_url !== '#' ? (
+        <div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px">
+          {hasJoinUrl ? (
             <a
               href={settings.join_url}
               class="btn"
@@ -643,16 +711,11 @@ const clientPayload = {
               Gabung komunitas
             </a>
           ) : (
-            <span
-              class="btn btn-disabled"
-              aria-disabled="true"
-              title="Atur tautan melalui CMS /admin"
-              style="background: var(--orange); color: #1B0E05"
-            >
-              Gabung komunitas
-            </span>
+            <a href="/galeri/" class="btn" style="background: var(--orange); color: #1B0E05">
+              Lihat kegiatan kami
+            </a>
           )}
-          {settings.suggest_url && settings.suggest_url !== '#' ? (
+          {hasSuggestUrl && (
             <a
               href={settings.suggest_url}
               class="btn"
@@ -662,23 +725,20 @@ const clientPayload = {
             >
               Usulkan informasi
             </a>
-          ) : (
-            <span
-              class="btn btn-disabled"
-              aria-disabled="true"
-              title="Atur tautan melalui CMS /admin"
-              style="border: 1px solid rgba(238, 241, 228, 0.4)"
-            >
-              Usulkan informasi
-            </span>
           )}
         </div>
+        {/* TODO: isi join_url di CMS (/admin > Pengaturan Situs) agar tombol Gabung komunitas tampil. */}
+        {!hasJoinUrl && (
+          <p style="margin: 14px 0 0; font-size: 14px; color: #B7C2BB">
+            Link pendaftaran sedang kami siapkan.
+          </p>
+        )}
       </div>
 
       <div data-reveal style="--reveal-delay: 80ms">
         <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px">
-          <p style="margin: 0; font-size: 15px; font-weight: 700">{settings.projects_heading}</p>
-          <a href="/project" style="font-size: 14px; font-weight: 600; color: #F2A06D; text-decoration: none">
+          <h3 style="margin: 0; font-size: 15px; font-weight: 700">{settings.projects_heading}</h3>
+          <a href="/project/" style="font-size: 14px; font-weight: 600; color: #F2A06D; text-decoration: none">
             Semua project
           </a>
         </div>
@@ -687,7 +747,7 @@ const clientPayload = {
           {
             featuredProjects.length > 0 ? (
               featuredProjects.map((project) => (
-                <a class="proj" href={`/project/${project.id}`}>
+                <a class="proj" href={`/project/${project.id}/`}>
                   <span>
                     <span class="proj-title" style="display: block; font-size: 18px; font-weight: 700">
                       {project.data.title}
@@ -709,16 +769,11 @@ const clientPayload = {
           }
         </div>
 
-        <div style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; font-weight: 600">
-          <a href="/artikel" style="color: #C9D2CC; text-decoration: none">Baca artikel komunitas</a>
-          <a href="/galeri" style="color: #C9D2CC; text-decoration: none">Lihat galeri kegiatan</a>
-        </div>
-
-        <p style="margin: 28px 0 10px; font-size: 15px; font-weight: 700">Kanal komunitas</p>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px">
-          {
-            settings.socials.map((soc) =>
-              soc.url && soc.url !== '#' ? (
+        {activeSocials.length > 0 && (
+          <>
+            <h3 style="margin: 28px 0 10px; font-size: 15px; font-weight: 700">Kanal komunitas</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              {activeSocials.map((soc) => (
                 <a
                   href={soc.url}
                   class="social-pill"
@@ -727,14 +782,10 @@ const clientPayload = {
                 >
                   {soc.name}
                 </a>
-              ) : (
-                <span class="social-pill is-pending" title="Tautan belum diatur di CMS">
-                  {soc.name}
-                </span>
-              )
-            )
-          }
-        </div>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </div>
   </section>
@@ -1221,10 +1272,12 @@ const clientPayload = {
 
         const buildHereFragment = () => {
           const frag = document.createDocumentFragment();
-          if (activeLayer !== 'semua' && hereSel.length === 0) {
+          if (hereSel.length === 0) {
             const li = document.createElement('li');
             li.style.cssText = 'padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft)';
-            li.textContent = `Belum ada ${activeLayer === 'layanan' ? 'layanan' : 'wisata'} tercatat di kecamatan ini.`;
+            const what =
+              activeLayer === 'layanan' ? 'layanan' : activeLayer === 'wisata' ? 'tempat wisata' : 'tempat atau layanan';
+            li.textContent = `Belum ada ${what} yang tercatat di kecamatan ini.`;
             frag.appendChild(li);
           }
           for (const h of hereSel) {
@@ -1256,14 +1309,12 @@ const clientPayload = {
           return frag;
         };
 
-        const hasFilterNote = activeLayer !== 'semua' && hereSel.length === 0;
-        const hideHere = hereSel.length === 0 && !hasFilterNote;
         if (kecHereWrap && kecHereList) {
-          kecHereWrap.hidden = hideHere;
+          kecHereWrap.hidden = false;
           kecHereList.replaceChildren(buildHereFragment());
         }
         if (bsHereWrap && bsHereList) {
-          bsHereWrap.hidden = hideHere;
+          bsHereWrap.hidden = false;
           bsHereList.replaceChildren(buildHereFragment());
         }
       };
@@ -1566,7 +1617,7 @@ const clientPayload = {
               door: 'Project',
               t: p.title,
               d: p.excerpt,
-              href: `/project/${p.id}`,
+              href: `/project/${p.id}/`,
               ext: false,
             });
           }
@@ -1579,7 +1630,7 @@ const clientPayload = {
               door: 'Artikel',
               t: a.title,
               d: a.excerpt,
-              href: `/artikel/${a.id}`,
+              href: `/artikel/${a.id}/`,
               ext: false,
             });
           }
@@ -1592,7 +1643,7 @@ const clientPayload = {
               door: 'Galeri',
               t: g.title,
               d: g.caption || 'Dokumentasi kegiatan komunitas',
-              href: '/galeri',
+              href: '/galeri/',
               ext: false,
             });
           }
@@ -1604,17 +1655,17 @@ const clientPayload = {
         if (top.length === 0) {
           const p = document.createElement('p');
           p.style.cssText = 'margin: 0; padding: 16px 18px; font-size: 15px; color: var(--soft)';
-          p.append(`Tidak ada hasil untuk "${raw}". Coba kata kunci lain seperti "paspor" atau "bonjol", atau `);
-          const a = document.createElement('a');
-          const hasExternalSuggest = payload.suggestUrl.startsWith('http');
-          a.href = hasExternalSuggest ? payload.suggestUrl : '#gabung';
-          if (hasExternalSuggest) {
+          p.append(`Tidak ada hasil untuk "${raw}". Coba kata kunci lain seperti "paspor" atau "bonjol"`);
+          if (payload.suggestUrl.startsWith('http')) {
+            p.append(', atau ');
+            const a = document.createElement('a');
+            a.href = payload.suggestUrl;
             a.target = '_blank';
             a.rel = 'noopener noreferrer';
+            a.style.fontWeight = '700';
+            a.textContent = 'usulkan informasinya';
+            p.appendChild(a);
           }
-          a.style.fontWeight = '700';
-          a.textContent = 'usulkan informasinya';
-          p.appendChild(a);
           p.append('.');
           frag.appendChild(p);
         } else {
@@ -1667,7 +1718,7 @@ const clientPayload = {
         e.preventDefault();
         const val = searchInput?.value || '';
         if (!val.trim()) {
-          document.getElementById('butuh')?.scrollIntoView({ behavior: 'smooth' });
+          searchInput?.focus();
           return;
         }
         renderSearch(val);

@@ -24,15 +24,19 @@ collections:
         public_folder: /images/brand
         fields:
           - { label: Nama Situs, name: site_name, widget: string }
+          - { label: Judul SEO Beranda, name: home_title, widget: string, required: false, hint: "Muncul di tab browser dan hasil Google. Ideal 50-60 karakter." }
           - { label: Tagline Hero, name: tagline, widget: string }
           - { label: Subjudul Hero, name: subtitle, widget: text }
-          - { label: Deskripsi SEO, name: site_description, widget: text }
+          - { label: Deskripsi SEO, name: site_description, widget: text, hint: "Muncul di bawah judul pada hasil Google. Ideal 120-160 karakter." }
+          - { label: Kode Verifikasi Google Search Console, name: google_site_verification, widget: string, required: false, hint: "Isi nilai content dari meta tag google-site-verification. Kosongkan jika verifikasi lewat DNS." }
           - { label: Logo Utama & Favicon, name: logo, widget: image, required: false }
           - { label: Logo Putih (Blok Komunitas), name: logo_white, widget: image, required: false }
           - { label: Gambar Pintu Kiri (Hero), name: hero_door_left, widget: image, required: false }
           - { label: Gambar Pintu Kanan (Hero), name: hero_door_right, widget: image, required: false }
           - { label: Gambar Pratinjau Share / OG Default, name: og_image, widget: image, required: false }
-          - { label: Placeholder Pencarian Hero, name: search_placeholder, widget: string, required: false }
+          - { label: Judul Bagian Tentang Komunitas, name: about_heading, widget: string, required: false }
+          - { label: Isi Bagian Tentang Komunitas, name: about_description, widget: text, required: false }
+          - { label: Placeholder Pencarian Direktori, name: search_placeholder, widget: string, required: false }
           - { label: Judul Bagian Direktori Pintu, name: doors_heading, widget: string, required: false }
           - { label: Pengantar Bagian Direktori Pintu, name: doors_lead, widget: text, required: false }
           - { label: Judul Bagian Peta Kecamatan, name: map_heading, widget: string, required: false }
@@ -40,14 +44,14 @@ collections:
           - { label: Judul Blok Project Beranda, name: projects_heading, widget: string, required: false }
           - { label: Link Gabung Komunitas, name: join_url, widget: string, hint: "Tautan grup WA, Discord, atau form pendaftaran." }
           - { label: Link Usulkan Informasi, name: suggest_url, widget: string, hint: "Tautan form usulan informasi warga." }
-          - { label: Judul Blok Komunitas, name: community_heading, widget: string }
-          - { label: Deskripsi Komunitas, name: community_description, widget: text }
+          - { label: Judul Blok Gabung Komunitas, name: community_heading, widget: string }
+          - { label: Deskripsi Blok Gabung Komunitas, name: community_description, widget: text }
           - label: Kanal Sosial Media
             name: socials
             widget: list
             fields:
               - { label: Nama Kanal, name: name, widget: string }
-              - { label: URL, name: url, widget: string }
+              - { label: URL, name: url, widget: string, hint: "Kanal dengan URL kosong atau # tidak ditampilkan di situs." }
           - { label: Judul Halaman Project, name: projects_page_title, widget: string, required: false }
           - { label: Pengantar Halaman Project, name: projects_page_lead, widget: text, required: false }
           - { label: Deskripsi SEO Halaman Project, name: projects_page_description, widget: text, required: false }

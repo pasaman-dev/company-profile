@@ -1,7 +1,7 @@
 ---
 title: "Pintu Pasaman"
 date: 2026-12-01
-excerpt: "Halaman ini: direktori dan peta Pasaman"
+excerpt: "Direktori layanan publik, wisata, kabar, dan peta 12 kecamatan Kabupaten Pasaman"
 project_type: "web_app"
 status: "building"
 featured: true
@@ -22,4 +22,4 @@ tech_stack:
 
 ## Mengapa dibangun
 
-Tautan layanan publik, lokasi wisata, berita, dan data resmi daerah biasanya tersebar di banyak situs berbeda. Di halaman ini, kami merangkum tautan resmi dan sorotan lokasi per kecamatan agar ringan dibuka dari ponsel dan mudah diperbarui oleh anggota komunitas.
+Tautan layanan publik, lokasi wisata, berita, dan data resmi daerah biasanya tersebar di banyak situs berbeda. Di Pintu Pasaman, kami merangkum tautan resmi dan sorotan lokasi per kecamatan agar ringan dibuka dari ponsel dan mudah diperbarui oleh anggota komunitas.

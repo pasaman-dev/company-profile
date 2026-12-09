@@ -15,6 +15,33 @@ const { article } = Astro.props;
 const { Content } = await render(article);
 const data = article.data;
 
+const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
+const homeUrl = new URL('/', Astro.site).toString();
+const imageUrl = data.featured_image ? new URL(data.featured_image, Astro.site).toString() : undefined;
+const jsonLd = [
+  {
+    '@type': 'BlogPosting',
+    '@id': `${pageUrl}#article`,
+    headline: data.title,
+    description: data.excerpt,
+    datePublished: data.date.toISOString(),
+    inLanguage: 'id-ID',
+    mainEntityOfPage: pageUrl,
+    articleSection: ARTICLE_CATEGORY_LABELS[data.category] ?? data.category,
+    author: { '@type': 'Organization', name: data.author_name, url: homeUrl },
+    publisher: { '@id': `${homeUrl}#organization` },
+    ...(imageUrl ? { image: imageUrl } : {}),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Beranda', item: homeUrl },
+      { '@type': 'ListItem', position: 2, name: 'Artikel', item: new URL('/artikel/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 3, name: data.title, item: pageUrl },
+    ],
+  },
+];
+
 const relatedArticles = (await getCollection('articles'))
   .filter((a) => a.id !== article.id)
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
@@ -25,20 +52,25 @@ const relatedArticles = (await getCollection('articles'))
   title={data.title}
   description={data.excerpt}
   ogImage={data.featured_image}
+  type="article"
+  publishedTime={data.date}
+  jsonLd={jsonLd}
 >
   <article class="sec" style="padding-top: 32px">
     <div class="wrap detail-wrap">
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/">Beranda</a>
         <span aria-hidden="true">/</span>
-        <a href="/artikel">Artikel</a>
+        <a href="/artikel/">Artikel</a>
         <span aria-hidden="true">/</span>
         <span style="color: var(--ink)">{data.title}</span>
       </nav>
 
       <div class="badge-row">
         <span class="badge">{ARTICLE_CATEGORY_LABELS[data.category] ?? data.category}</span>
-        <span style="font-size: 14px; color: var(--soft)">{formatDateId(data.date)}</span>
+        <time datetime={data.date.toISOString().slice(0, 10)} style="font-size: 14px; color: var(--soft)">
+          {formatDateId(data.date)}
+        </time>
         <span style="font-size: 14px; color: var(--soft)">• {data.author_name}</span>
       </div>
 
@@ -56,7 +88,7 @@ const relatedArticles = (await getCollection('articles'))
       </div>
 
       <div style="margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line)">
-        <a href="/artikel" style="font-weight: 700; color: var(--teal); text-decoration: none">
+        <a href="/artikel/" style="font-weight: 700; color: var(--teal); text-decoration: none">
           Kembali ke daftar artikel
         </a>
       </div>
@@ -73,7 +105,7 @@ const relatedArticles = (await getCollection('articles'))
         <div class="card-grid three" style="margin-top: 22px">
           {
             relatedArticles.map((rel) => (
-              <a href={`/artikel/${rel.id}`} class="card" style="background: var(--padi)">
+              <a href={`/artikel/${rel.id}/`} class="card" style="background: var(--padi)">
                 <div class="badge-row">
                   <span class="badge">
                     {ARTICLE_CATEGORY_LABELS[rel.data.category] ?? rel.data.category}

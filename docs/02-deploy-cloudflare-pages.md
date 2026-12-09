@@ -15,7 +15,7 @@ Dashboard Cloudflare terbaru menggunakan **Cloudflare Workers (Workers Builds)**
 3. Isi pengaturan build:
    - **Build command**: `npm run build`
    - **Deploy command**: `npx wrangler deploy`
-4. *(Opsional)* Tambahkan Build environment variable `SITE_URL` = `https://pasamandev.id`.
+4. *(Opsional)* Tambahkan Build environment variable `SITE_URL` = `https://pasamandev.com`.
 5. Klik **Deploy**. Setelah selesai, situs aktif di `https://pasamandev-landing-page.<subdomain>.workers.dev` dan Anda bisa menambahkan **Custom Domain** pada menu **Settings → Domains & Routes**.
 
 ### Alternatif: Cloudflare Pages (Klasik)
@@ -53,13 +53,13 @@ Isi setiap kolom pada halaman **Register a new OAuth application** dengan teliti
 | Kolom Form | Contoh Nilai (Custom Domain) | Contoh Nilai (Sementara `*.pages.dev`) |
 | --- | --- | --- |
 | **Application name** | `Pasamandev CMS` | `Pasamandev CMS (Staging)` |
-| **Homepage URL** | `https://pasamandev.id` | `https://pasamandev-landing-page.pages.dev` |
+| **Homepage URL** | `https://pasamandev.com` | `https://pasamandev-landing-page.pages.dev` |
 | **Application description** | `CMS untuk portal Pasamandev` *(opsional)* | `CMS untuk portal Pasamandev` *(opsional)* |
-| **Authorization callback URL** | `https://pasamandev.id/api/callback` | `https://pasamandev-landing-page.pages.dev/api/callback` |
+| **Authorization callback URL** | `https://pasamandev.com/api/callback` | `https://pasamandev-landing-page.pages.dev/api/callback` |
 
 Aturan penting untuk **Authorization callback URL**:
 - Harus sama persis dengan domain yang Anda buka di browser saat mengakses `/admin` (termasuk `https://` dan tanpa trailing slash `/` di akhir `/api/callback`).
-- Satu GitHub OAuth App hanya bisa memiliki **1 Authorization callback URL**. Jika Anda ingin punya staging (`*.pages.dev`) dan produksi (`https://pasamandev.id`) sekaligus, buatlah **2 OAuth App** terpisah di GitHub (satu untuk **Preview**, satu untuk **Production**).
+- Satu GitHub OAuth App hanya bisa memiliki **1 Authorization callback URL**. Jika Anda ingin punya staging (`*.pages.dev`) dan produksi (`https://pasamandev.com`) sekaligus, buatlah **2 OAuth App** terpisah di GitHub (satu untuk **Preview**, satu untuk **Production**).
 
 Klik **Register application**.
 
@@ -95,17 +95,17 @@ backend:
   name: github
   repo: pasaman-dev/company-profile
   branch: main          # gunakan pasamandev-v2 jika branch utama belum di-merge
-  base_url: https://pasamandev.id
+  base_url: https://pasamandev.com
   auth_endpoint: api/auth
 ```
 
 - Jika Anda masih menguji di URL `*.pages.dev`, sementara ubah `base_url` menjadi `https://<nama-proyek>.pages.dev` lalu commit & push.
-- Saat sudah pindah ke custom domain `https://pasamandev.id`, perbarui:
-  1. **Homepage URL** & **Authorization callback URL** di GitHub OAuth App menjadi `https://pasamandev.id` dan `https://pasamandev.id/api/callback`.
-  2. `base_url` di [public/admin/config.yml](../public/admin/config.yml) menjadi `https://pasamandev.id`.
-  3. `SITE_URL` di Cloudflare Pages Environment Variables menjadi `https://pasamandev.id`.
+- Saat sudah pindah ke custom domain `https://pasamandev.com`, perbarui:
+  1. **Homepage URL** & **Authorization callback URL** di GitHub OAuth App menjadi `https://pasamandev.com` dan `https://pasamandev.com/api/callback`.
+  2. `base_url` di [public/admin/config.yml](../public/admin/config.yml) menjadi `https://pasamandev.com`.
+  3. `SITE_URL` di Cloudflare Pages Environment Variables menjadi `https://pasamandev.com`.
 
-Setelah semua terpasang, buka `https://pasamandev.id/admin` → klik **Sign in with GitHub** → klik **Authorize**.
+Setelah semua terpasang, buka `https://pasamandev.com/admin` → klik **Sign in with GitHub** → klik **Authorize**.
 
 > **Catatan akses editor:** Siapa pun yang diberi akses **Write** pada repository `pasaman-dev/company-profile` di GitHub dapat login ke `/admin` dan mengelola konten.
 

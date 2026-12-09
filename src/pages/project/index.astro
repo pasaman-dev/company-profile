@@ -12,7 +12,7 @@ const typesPresent = Array.from(new Set(projects.map((p) => p.data.project_type)
 ---
 
 <BaseLayout
-  title="Project"
+  title="Project komunitas"
   description={settings?.projects_page_description ?? 'Daftar project digital, peta data terbuka, dan aplikasi komunitas yang dikerjakan Pasamandev.'}
 >
   <section class="page-head">
@@ -63,7 +63,7 @@ const typesPresent = Array.from(new Set(projects.map((p) => p.data.project_type)
               const haystack = `${project.data.title} ${project.data.excerpt} ${typeLabel} ${statusLabel} ${techNames}`.toLowerCase();
               return (
                 <a
-                  href={`/project/${project.id}`}
+                  href={`/project/${project.id}/`}
                   class="card"
                   data-reveal
                   data-sheen

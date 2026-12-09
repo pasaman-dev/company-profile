@@ -7,16 +7,16 @@ interface Props {
 
 const { siteName, logoSrc, joinUrl } = Astro.props;
 const pathname = Astro.url.pathname;
-const joinHref = joinUrl === '#' ? '/#komunitas' : joinUrl;
+const joinHref = joinUrl && joinUrl !== '#' ? joinUrl : '/#gabung';
 const isExternalJoin = joinHref.startsWith('http');
 
 const navItems = [
-  { label: 'Butuh apa', href: '/#butuh', match: '' },
-  { label: 'Peta', href: '/#peta', match: '' },
-  { label: 'Project', href: '/project', match: '/project' },
-  { label: 'Artikel', href: '/artikel', match: '/artikel' },
-  { label: 'Galeri', href: '/galeri', match: '/galeri' },
   { label: 'Komunitas', href: '/#komunitas', match: '' },
+  { label: 'Direktori', href: '/#butuh', match: '' },
+  { label: 'Peta', href: '/#peta', match: '' },
+  { label: 'Project', href: '/project/', match: '/project' },
+  { label: 'Artikel', href: '/artikel/', match: '/artikel' },
+  { label: 'Galeri', href: '/galeri/', match: '/galeri' },
 ];
 
 const isCurrent = (match: string) =>

@@ -11,6 +11,7 @@ const settings = defineCollection({
   loader: glob({ pattern: 'settings.json', base: './src/content/site' }),
   schema: z.object({
     site_name: z.string(),
+    home_title: withFallback('Pasamandev: Komunitas Digital Anak Nagari Pasaman'),
     tagline: z.string(),
     subtitle: z.string(),
     site_description: z.string(),
@@ -19,12 +20,22 @@ const settings = defineCollection({
     hero_door_left: withFallback('/images/brand/door-left.png'),
     hero_door_right: withFallback('/images/brand/door-right.png'),
     og_image: withFallback('/images/brand/logo.png'),
+    google_site_verification: z
+      .string()
+      .nullish()
+      .transform((v) => (v && v.trim() ? v.trim() : '')),
+    about_heading: withFallback('Yang kami kerjakan'),
+    about_description: withFallback(
+      'Kami bertemu rutin untuk belajar teknologi bersama. Hasilnya kami bagikan lewat tulisan dan kami pakai untuk mendorong literasi digital warga.'
+    ),
     search_placeholder: withFallback('Coba: paspor, rumah sakit, air panas'),
     doors_heading: withFallback('Butuh apa hari ini?'),
-    doors_lead: withFallback('Pilih satu pintu. Isinya kami rangkum dari situs resmi dan media lokal.'),
-    map_heading: withFallback('Jelajahi 12 kecamatan'),
+    doors_lead: withFallback(
+      'Pintu Pasaman adalah direktori yang kami susun dari situs resmi dan media lokal. Cari langsung, atau pilih salah satu pintu.'
+    ),
+    map_heading: withFallback('Peta 12 kecamatan'),
     map_lead: withFallback(
-      'Pilih kecamatan untuk melihat layanan dan tempat menariknya. Tinggi pilar menandai jumlah info, dinding oranye adalah garis 0° khatulistiwa.'
+      'Pilih kecamatan untuk melihat layanan dan tempat yang sudah tercatat. Tinggi pilar menunjukkan jumlah info, dan dinding oranye menandai garis khatulistiwa (0°).'
     ),
     projects_heading: withFallback('Yang sedang kami bangun'),
     join_url: withFallback('#'),
@@ -39,24 +50,24 @@ const settings = defineCollection({
     ),
     projects_page_title: withFallback('Project Pasamandev'),
     projects_page_lead: withFallback(
-      'Website, peta terbuka, dan alat bantu yang dibangun dan dirawat bersama warga serta developer Pasaman.'
+      'Website, peta, dan data yang kami kerjakan untuk warga Pasaman dan mitra lokal.'
     ),
     projects_page_description: withFallback(
-      'Daftar project digital, peta data terbuka, dan aplikasi komunitas yang dikerjakan Pasamandev.'
+      'Project Pasamandev: direktori layanan Pintu Pasaman, peta 12 kecamatan, ringkasan data Pasaman, dan website untuk mitra lokal.'
     ),
     articles_page_title: withFallback('Artikel & Catatan'),
     articles_page_lead: withFallback(
       'Catatan belajar, perkembangan teknologi, dan pengalaman membangun karya digital dari Pasaman.'
     ),
     articles_page_description: withFallback(
-      'Catatan belajar, wawasan teknologi, dan cerita membangun karier IT dari Pasaman bersama Pasamandev.'
+      'Artikel komunitas Pasamandev tentang belajar coding, karier IT, dan perkembangan teknologi, ditulis dari Pasaman, Sumatera Barat.'
     ),
     gallery_page_title: withFallback('Galeri Kegiatan'),
     gallery_page_lead: withFallback(
       'Potret pertemuan, workshop, ngoding bareng, dan kolaborasi komunitas anak nagari di Kabupaten Pasaman.'
     ),
     gallery_page_description: withFallback(
-      'Dokumentasi kegiatan, workshop, meetup, dan kolaborasi komunitas Pasamandev di Pasaman.'
+      'Dokumentasi meetup, ngoding bareng, sharing session, dan workshop komunitas Pasamandev di Kabupaten Pasaman.'
     ),
     footer_location: z.string(),
     footer_disclaimer: z.string(),

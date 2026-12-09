@@ -14,15 +14,40 @@ export async function getStaticPaths() {
 const { project } = Astro.props;
 const { Content } = await render(project);
 const data = project.data;
+
+const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
+const homeUrl = new URL('/', Astro.site).toString();
+const jsonLd = [
+  {
+    '@type': 'CreativeWork',
+    '@id': `${pageUrl}#project`,
+    name: data.title,
+    description: data.excerpt,
+    dateCreated: data.date.toISOString(),
+    inLanguage: 'id-ID',
+    url: pageUrl,
+    creator: { '@id': `${homeUrl}#organization` },
+    ...(data.demo_url ? { sameAs: data.demo_url } : {}),
+    ...(data.cover ? { image: new URL(data.cover, Astro.site).toString() } : {}),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Beranda', item: homeUrl },
+      { '@type': 'ListItem', position: 2, name: 'Project', item: new URL('/project/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 3, name: data.title, item: pageUrl },
+    ],
+  },
+];
 ---
 
-<BaseLayout title={data.title} description={data.excerpt} ogImage={data.cover}>
+<BaseLayout title={data.title} description={data.excerpt} ogImage={data.cover} jsonLd={jsonLd}>
   <section class="sec" style="padding-top: 32px">
     <div class="wrap detail-wrap">
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/">Beranda</a>
         <span aria-hidden="true">/</span>
-        <a href="/project">Project</a>
+        <a href="/project/">Project</a>
         <span aria-hidden="true">/</span>
         <span style="color: var(--ink)">{data.title}</span>
       </nav>
@@ -108,7 +133,7 @@ const data = project.data;
       )}
 
       <div style="margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line)">
-        <a href="/project" style="font-weight: 700; color: var(--teal); text-decoration: none">
+        <a href="/project/" style="font-weight: 700; color: var(--teal); text-decoration: none">
           Kembali ke daftar project
         </a>
       </div>

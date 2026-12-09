@@ -13,7 +13,7 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
 ---
 
 <BaseLayout
-  title="Artikel"
+  title="Artikel & catatan"
   description={settings?.articles_page_description ?? 'Catatan belajar, wawasan teknologi, dan cerita membangun karier IT dari Pasaman bersama Pasamandev.'}
 >
   <section class="page-head">
@@ -66,7 +66,7 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
             const haystack = `${article.data.title} ${article.data.excerpt} ${article.data.author_name} ${catLabel}`.toLowerCase();
             return (
               <a
-                href={`/artikel/${article.id}`}
+                href={`/artikel/${article.id}/`}
                 class="card"
                 data-reveal
                 data-sheen
