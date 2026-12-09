@@ -25,13 +25,15 @@ function renderOAuthResult(status: 'success' | 'error', payload: unknown): Respo
     <script>
       (function () {
         var message = 'authorization:github:${status}:' + ${JSON.stringify(serialized)};
-        function receiveMessage() {
-          window.opener.postMessage(message, '*');
+        var targetOrigin = window.location.origin;
+        function receiveMessage(event) {
+          if (event.origin !== targetOrigin) return;
+          window.opener.postMessage(message, targetOrigin);
           window.removeEventListener('message', receiveMessage, false);
         }
         if (window.opener) {
           window.addEventListener('message', receiveMessage, false);
-          window.opener.postMessage('authorizing:github', '*');
+          window.opener.postMessage('authorizing:github', targetOrigin);
         }
       })();
     </script>
@@ -82,11 +84,22 @@ export async function onRequestGet(context: {
     }),
   });
 
-  const tokenData = (await tokenRes.json()) as {
+  let tokenData: {
     access_token?: string;
     error?: string;
     error_description?: string;
   };
+  try {
+    tokenData = (await tokenRes.json()) as {
+      access_token?: string;
+      error?: string;
+      error_description?: string;
+    };
+  } catch {
+    return renderOAuthResult('error', {
+      message: 'Respons server GitHub tidak valid.',
+    });
+  }
 
   if (!tokenRes.ok || !tokenData.access_token) {
     return renderOAuthResult('error', {

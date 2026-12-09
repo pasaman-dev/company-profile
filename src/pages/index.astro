@@ -144,10 +144,7 @@ const clientPayload = {
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-3.5-3.5" />
           </svg>
-          <label
-            for="q"
-            style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"
-          >
+          <label for="q" class="sr-only">
             Cari di Pasaman
           </label>
           <input
@@ -157,11 +154,7 @@ const clientPayload = {
             placeholder={settings.search_placeholder}
             data-search-input
           />
-          <button
-            type="submit"
-            class="btn"
-            style="flex: none; min-height: 44px; padding: 0 20px; font-size: 15px; background: var(--teal); color: #FFFFFF"
-          >
+          <button type="submit" class="btn btn-primary btn-compact" style="flex: none">
             Cari
           </button>
         </form>
@@ -176,7 +169,7 @@ const clientPayload = {
       <h2 class="h2">{settings.doors_heading}</h2>
       <p class="lead">{settings.doors_lead}</p>
 
-      <div class="dir-shell">
+      <div class="dir-shell" data-reveal>
         <div class="dir-tabs" role="tablist" aria-label="Kategori informasi Pasaman">
           {
             doorEntries.map((entry) => {
@@ -276,7 +269,7 @@ const clientPayload = {
       <h2 class="h2">{settings.map_heading}</h2>
       <p class="lead">{settings.map_lead}</p>
 
-      <div class="mapgrid" style="margin-top: 28px">
+      <div class="mapgrid" data-reveal style="margin-top: 28px">
         <div>
           <div class="layers" role="group" aria-label="Lapisan peta">
             <button type="button" class="layer" data-layer-btn="semua" aria-pressed="true">Semua</button>
@@ -470,7 +463,7 @@ const clientPayload = {
             }
           </div>
 
-          <div class="sheet" aria-live="polite">
+          <div class="sheet" data-kec-sheet aria-live="polite">
             <p style="margin: 0; font-size: 14px; font-weight: 600; color: var(--soft)">Kecamatan</p>
             <h3
               style="margin: 2px 0 0; font-size: 32px; line-height: 1.1; font-weight: 800; letter-spacing: -0.025em"
@@ -505,7 +498,7 @@ const clientPayload = {
             </div>
 
             <a
-              href={settings.suggest_url}
+              href={settings.suggest_url === '#' ? '#komunitas' : settings.suggest_url}
               target={isExternal(settings.suggest_url) ? '_blank' : undefined}
               rel={isExternal(settings.suggest_url) ? 'noopener noreferrer' : undefined}
               style="display: inline-block; margin-top: 16px; padding: 10px 0; font-size: 15px; font-weight: 700; color: var(--teal)"
@@ -524,8 +517,8 @@ const clientPayload = {
       <p class="lead">{facts.lead}</p>
       <div class="story" style="margin-top: 28px">
         {
-          facts.items.map((fact) => (
-            <div class="fact">
+          facts.items.map((fact, idx) => (
+            <div class="fact" data-reveal style={`--reveal-delay: ${Math.min(idx, 4) * 55}ms`}>
               <p class="fact-big" style="margin: 0">{fact.value}</p>
               <p style="margin: 12px 0 0; font-size: 15px; color: var(--soft)">{fact.description}</p>
             </div>
@@ -538,7 +531,7 @@ const clientPayload = {
 
   <section id="komunitas" class="band sec">
     <div class="wrap cgrid">
-      <div>
+      <div data-reveal>
         <img
           src={settings.logo_white}
           alt=""
@@ -552,28 +545,50 @@ const clientPayload = {
         </p>
 
         <div id="gabung" style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px">
-          <a
-            href={settings.join_url}
-            class="btn"
-            target={isExternal(settings.join_url) ? '_blank' : undefined}
-            rel={isExternal(settings.join_url) ? 'noopener noreferrer' : undefined}
-            style="background: var(--orange); color: #1B0E05"
-          >
-            Gabung komunitas
-          </a>
-          <a
-            href={settings.suggest_url}
-            class="btn"
-            target={isExternal(settings.suggest_url) ? '_blank' : undefined}
-            rel={isExternal(settings.suggest_url) ? 'noopener noreferrer' : undefined}
-            style="border: 1px solid rgba(238, 241, 228, 0.4)"
-          >
-            Usulkan informasi
-          </a>
+          {settings.join_url && settings.join_url !== '#' ? (
+            <a
+              href={settings.join_url}
+              class="btn"
+              target={isExternal(settings.join_url) ? '_blank' : undefined}
+              rel={isExternal(settings.join_url) ? 'noopener noreferrer' : undefined}
+              style="background: var(--orange); color: #1B0E05"
+            >
+              Gabung komunitas
+            </a>
+          ) : (
+            <span
+              class="btn btn-disabled"
+              aria-disabled="true"
+              title="Atur tautan melalui CMS /admin"
+              style="background: var(--orange); color: #1B0E05"
+            >
+              Gabung komunitas
+            </span>
+          )}
+          {settings.suggest_url && settings.suggest_url !== '#' ? (
+            <a
+              href={settings.suggest_url}
+              class="btn"
+              target={isExternal(settings.suggest_url) ? '_blank' : undefined}
+              rel={isExternal(settings.suggest_url) ? 'noopener noreferrer' : undefined}
+              style="border: 1px solid rgba(238, 241, 228, 0.4)"
+            >
+              Usulkan informasi
+            </a>
+          ) : (
+            <span
+              class="btn btn-disabled"
+              aria-disabled="true"
+              title="Atur tautan melalui CMS /admin"
+              style="border: 1px solid rgba(238, 241, 228, 0.4)"
+            >
+              Usulkan informasi
+            </span>
+          )}
         </div>
       </div>
 
-      <div>
+      <div data-reveal style="--reveal-delay: 80ms">
         <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px">
           <p style="margin: 0; font-size: 15px; font-weight: 700">{settings.projects_heading}</p>
           <a href="/project" style="font-size: 14px; font-weight: 600; color: #F2A06D; text-decoration: none">
@@ -615,16 +630,22 @@ const clientPayload = {
         <p style="margin: 28px 0 10px; font-size: 15px; font-weight: 700">Kanal komunitas</p>
         <div style="display: flex; flex-wrap: wrap; gap: 8px">
           {
-            settings.socials.map((soc) => (
-              <a
-                href={soc.url}
-                target={isExternal(soc.url) ? '_blank' : undefined}
-                rel={isExternal(soc.url) ? 'noopener noreferrer' : undefined}
-                style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(238, 241, 228, 0.3); text-decoration: none; font-size: 15px; font-weight: 600"
-              >
-                {soc.name}
-              </a>
-            ))
+            settings.socials.map((soc) =>
+              soc.url && soc.url !== '#' ? (
+                <a
+                  href={soc.url}
+                  class="social-pill"
+                  target={isExternal(soc.url) ? '_blank' : undefined}
+                  rel={isExternal(soc.url) ? 'noopener noreferrer' : undefined}
+                >
+                  {soc.name}
+                </a>
+              ) : (
+                <span class="social-pill is-pending" title="Tautan belum diatur di CMS">
+                  {soc.name}
+                </span>
+              )
+            )
           }
         </div>
       </div>
@@ -861,6 +882,7 @@ const clientPayload = {
       const rotRBtn = document.querySelector<HTMLButtonElement>('[data-rot-r]');
       const toggleViewBtn = document.querySelector<HTMLButtonElement>('[data-toggle-view]');
 
+      const kecSheetEl = document.querySelector<HTMLElement>('[data-kec-sheet]');
       const kecNameEl = document.querySelector<HTMLElement>('[data-kec-name]');
       const kecCoordEl = document.querySelector<HTMLElement>('[data-kec-coord]');
       const kecDescEl = document.querySelector<HTMLElement>('[data-kec-desc]');
@@ -973,9 +995,23 @@ const clientPayload = {
           lp.setAttribute('d', g.path);
         }
         for (const btn of kecBtns) {
-          btn.setAttribute('aria-pressed', btn.dataset.kecBtn === k.id ? 'true' : 'false');
+          const isCurrent = btn.dataset.kecBtn === k.id;
+          btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+          if (isCurrent && btn.parentElement && btn.parentElement.scrollWidth > btn.parentElement.clientWidth) {
+            btn.scrollIntoView({
+              behavior: prefersReducedMotion ? 'auto' : 'smooth',
+              block: 'nearest',
+              inline: 'center',
+            });
+          }
         }
         updateSelectedBillboard();
+
+        if (kecSheetEl) {
+          kecSheetEl.classList.remove('is-swapping');
+          void kecSheetEl.offsetWidth;
+          kecSheetEl.classList.add('is-swapping');
+        }
 
         if (kecNameEl) kecNameEl.textContent = k.name;
         if (kecCoordEl) {
@@ -1003,8 +1039,15 @@ const clientPayload = {
         }
 
         if (kecHereWrap && kecHereList) {
-          kecHereWrap.hidden = hereSel.length === 0;
+          const hasFilterNote = activeLayer !== 'semua' && hereSel.length === 0;
+          kecHereWrap.hidden = hereSel.length === 0 && !hasFilterNote;
           const frag = document.createDocumentFragment();
+          if (hasFilterNote) {
+            const li = document.createElement('li');
+            li.style.cssText = 'padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft)';
+            li.textContent = `Belum ada ${activeLayer === 'layanan' ? 'layanan' : 'wisata'} tercatat di kecamatan ini.`;
+            frag.appendChild(li);
+          }
           for (const h of hereSel) {
             const li = document.createElement('li');
             li.style.cssText =

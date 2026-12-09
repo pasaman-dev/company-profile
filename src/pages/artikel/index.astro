@@ -46,11 +46,8 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
           }
         </div>
 
-        <div class="search" style="margin: 0; width: 100%; max-width: 320px; padding: 2px 14px">
-          <label
-            for="article-q"
-            style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"
-          >
+        <div class="search toolbar-search">
+          <label for="article-q" class="sr-only">
             Cari artikel
           </label>
           <input
@@ -58,20 +55,21 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
             type="search"
             placeholder="Cari judul atau topik..."
             data-article-search
-            style="height: 40px; font-size: 14px"
           />
         </div>
       </div>
 
       <div class="card-grid" data-article-grid>
         {
-          articles.map((article) => {
+          articles.map((article, idx) => {
             const catLabel = ARTICLE_CATEGORY_LABELS[article.data.category] ?? article.data.category;
             const haystack = `${article.data.title} ${article.data.excerpt} ${article.data.author_name} ${catLabel}`.toLowerCase();
             return (
               <a
                 href={`/artikel/${article.id}`}
                 class="card"
+                data-reveal
+                style={`--reveal-delay: ${Math.min(idx, 5) * 45}ms`}
                 data-article-card
                 data-category={article.data.category}
                 data-featured={article.data.featured ? 'true' : 'false'}

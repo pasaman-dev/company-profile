@@ -7,7 +7,8 @@ interface Props {
 
 const { siteName, logoSrc, joinUrl } = Astro.props;
 const pathname = Astro.url.pathname;
-const isExternalJoin = joinUrl.startsWith('http');
+const joinHref = joinUrl === '#' ? '/#komunitas' : joinUrl;
+const isExternalJoin = joinHref.startsWith('http');
 
 const navItems = [
   { label: 'Butuh apa', href: '/#butuh', match: '' },
@@ -60,7 +61,7 @@ const isCurrent = (match: string) =>
       </button>
 
       <a
-        href={joinUrl}
+        href={joinHref}
         class="btn join-nav-btn"
         target={isExternalJoin ? '_blank' : undefined}
         rel={isExternalJoin ? 'noopener noreferrer' : undefined}

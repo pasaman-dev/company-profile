@@ -39,11 +39,8 @@ const typesPresent = Array.from(new Set(projects.map((p) => p.data.project_type)
             }
           </div>
 
-          <div class="search" style="margin: 0; width: 100%; max-width: 320px; padding: 2px 14px">
-            <label
-              for="project-q"
-              style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"
-            >
+          <div class="search toolbar-search">
+            <label for="project-q" class="sr-only">
               Cari project
             </label>
             <input
@@ -51,7 +48,6 @@ const typesPresent = Array.from(new Set(projects.map((p) => p.data.project_type)
               type="search"
               placeholder="Cari judul atau teknologi..."
               data-project-search
-              style="height: 40px; font-size: 14px"
             />
           </div>
         </div>
@@ -60,7 +56,7 @@ const typesPresent = Array.from(new Set(projects.map((p) => p.data.project_type)
       {projects.length > 0 && (
         <div class="card-grid" data-project-grid>
           {
-            projects.map((project) => {
+            projects.map((project, idx) => {
               const typeLabel = PROJECT_TYPE_LABELS[project.data.project_type] ?? project.data.project_type;
               const statusLabel = PROJECT_STATUS_LABELS[project.data.status] ?? project.data.status;
               const techNames = (project.data.tech_stack ?? []).map((t) => t.name).join(' ');
@@ -69,6 +65,8 @@ const typesPresent = Array.from(new Set(projects.map((p) => p.data.project_type)
                 <a
                   href={`/project/${project.id}`}
                   class="card"
+                  data-reveal
+                  style={`--reveal-delay: ${Math.min(idx, 5) * 45}ms`}
                   data-project-card
                   data-type={project.data.project_type}
                   data-haystack={haystack}

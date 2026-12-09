@@ -36,11 +36,8 @@ const hasFeatured = items.some((item) => item.data.featured);
             <div />
           )}
 
-          <div class="search" style="margin: 0; width: 100%; max-width: 320px; padding: 2px 14px">
-            <label
-              for="gallery-q"
-              style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap"
-            >
+          <div class="search toolbar-search">
+            <label for="gallery-q" class="sr-only">
               Cari dokumentasi galeri
             </label>
             <input
@@ -48,7 +45,6 @@ const hasFeatured = items.some((item) => item.data.featured);
               type="search"
               placeholder="Cari kegiatan atau keterangan..."
               data-gallery-search
-              style="height: 40px; font-size: 14px"
             />
           </div>
         </div>
@@ -57,13 +53,15 @@ const hasFeatured = items.some((item) => item.data.featured);
       {items.length > 0 && (
         <div class="card-grid three">
           {
-            items.map((item) => {
+            items.map((item, idx) => {
               const dateStr = formatDateId(item.data.date);
               const haystack = `${item.data.title} ${item.data.caption ?? ''} ${dateStr}`.toLowerCase();
               return (
                 <button
                   type="button"
                   class="gallery-card"
+                  data-reveal
+                  style={`--reveal-delay: ${Math.min(idx, 5) * 45}ms`}
                   data-gallery-item
                   data-featured={item.data.featured ? 'true' : 'false'}
                   data-haystack={haystack}
@@ -115,20 +113,19 @@ const hasFeatured = items.some((item) => item.data.featured);
       <h2 id="lightbox-title" style="margin: 0; font-size: 20px; font-weight: 800" data-lb-title>
         Foto Kegiatan
       </h2>
-      <form method="dialog">
-        <button
-          type="submit"
-          class="act"
-          aria-label="Tutup pratinjau"
-          style="min-height: 38px; padding: 0 14px"
-        >
-          Tutup
-        </button>
-      </form>
+      <button
+        type="button"
+        class="act"
+        data-lb-close
+        aria-label="Tutup pratinjau"
+        style="padding: 0 16px"
+      >
+        Tutup
+      </button>
     </div>
 
     <div class="lightbox-body">
-      <img class="lightbox-img" src="" alt="" data-lb-img />
+      <img class="lightbox-img" alt="" data-lb-img />
       <p style="margin: 14px 0 0; font-size: 15px; color: var(--soft)" data-lb-caption></p>
     </div>
 
@@ -152,11 +149,48 @@ const hasFeatured = items.some((item) => item.data.featured);
     const lbTitle = dialog?.querySelector<HTMLElement>('[data-lb-title]');
     const lbCaption = dialog?.querySelector<HTMLElement>('[data-lb-caption]');
     const lbDate = dialog?.querySelector<HTMLElement>('[data-lb-date]');
+    const closeBtn = dialog?.querySelector<HTMLButtonElement>('[data-lb-close]');
     const prevBtn = dialog?.querySelector<HTMLButtonElement>('[data-lb-prev]');
     const nextBtn = dialog?.querySelector<HTMLButtonElement>('[data-lb-next]');
 
     let activeMode = 'all';
     let currentIndex = 0;
+    let supportsDisplayTransition: boolean | undefined;
+
+    const canTransitionDisplay = (): boolean => {
+      if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+      if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+        return false;
+      }
+      const probe = document.createElement('div');
+      probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+      document.body.appendChild(probe);
+      getComputedStyle(probe).display;
+      probe.style.display = 'none';
+      supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+      probe.remove();
+      return supportsDisplayTransition;
+    };
+
+    const supportsTopLayerExit = (): boolean =>
+      Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
+
+    const closeTopLayer = async (el: HTMLDialogElement) => {
+      if (!el.open) return;
+      if (!supportsTopLayerExit()) {
+        el.setAttribute('data-closing', '');
+        const animations = el.getAnimations({ subtree: true });
+        if (animations.length > 0) {
+          await Promise.race([
+            Promise.allSettled(animations.map((a) => a.finished)),
+            new Promise((r) => setTimeout(r, 600)),
+          ]);
+        }
+        if (!el.hasAttribute('data-closing')) return;
+        el.removeAttribute('data-closing');
+      }
+      el.close();
+    };
 
     const getVisibleCards = () => cards.filter((c) => !c.hidden);
 
@@ -221,13 +255,23 @@ const hasFeatured = items.some((item) => item.data.featured);
         const visible = getVisibleCards();
         const idx = visible.indexOf(card);
         if (idx === -1) return;
+        dialog.removeAttribute('data-closing');
         showItem(idx);
         dialog.showModal();
       });
     }
 
+    closeBtn?.addEventListener('click', () => {
+      if (dialog) void closeTopLayer(dialog);
+    });
+
     prevBtn?.addEventListener('click', () => showItem(currentIndex - 1));
     nextBtn?.addEventListener('click', () => showItem(currentIndex + 1));
+
+    dialog?.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      void closeTopLayer(dialog);
+    });
 
     dialog?.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft') {
@@ -250,7 +294,7 @@ const hasFeatured = items.some((item) => item.data.featured);
         pressedOutside = isOutside(e);
       });
       dialog.addEventListener('pointerup', (e) => {
-        if (pressedOutside && isOutside(e)) dialog.close();
+        if (pressedOutside && isOutside(e)) void closeTopLayer(dialog);
       });
     }
   </script>

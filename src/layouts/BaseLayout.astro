@@ -40,6 +40,9 @@ const ogImageUrl = new URL(resolvedOgImage, Astro.site ?? 'https://pasamandev.co
         if (storedScheme === 'light' || storedScheme === 'dark') {
           document.querySelector('meta[name="color-scheme"]').content = storedScheme;
         }
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.dataset.revealReady = 'true';
+        }
       } catch (e) {}
     </script>
     <title>{pageTitle}</title>
@@ -138,6 +141,56 @@ const ogImageUrl = new URL(resolvedOgImage, Astro.site ?? 'https://pasamandev.co
       };
       updateHeaderScroll();
       window.addEventListener('scroll', updateHeaderScroll, { passive: true });
+
+      const revealEls = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if (revealEls.length > 0) {
+        if (!('IntersectionObserver' in window) || document.documentElement.dataset.revealReady !== 'true') {
+          for (const el of revealEls) {
+            el.setAttribute('data-reveal', 'visible');
+          }
+        } else {
+          const revealObserver = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                entry.target.setAttribute('data-reveal', 'visible');
+                revealObserver.unobserve(entry.target);
+              }
+            },
+            { threshold: 0.12, rootMargin: '0px 0px -32px 0px' }
+          );
+
+          for (const el of revealEls) {
+            if (el.getBoundingClientRect().top < window.innerHeight * 0.96) {
+              el.setAttribute('data-reveal', 'visible');
+            } else {
+              revealObserver.observe(el);
+            }
+          }
+        }
+      }
+
+      if (window.location.pathname === '/' && 'IntersectionObserver' in window) {
+        const petaSec = document.getElementById('peta');
+        const homeNav = document.querySelector<HTMLAnchorElement>('[data-nav-home]');
+        const mapNav = document.querySelector<HTMLAnchorElement>('[data-nav-map]');
+        if (petaSec && homeNav && mapNav) {
+          const navObserver = new IntersectionObserver(
+            (entries) => {
+              const inMap = entries.some((entry) => entry.isIntersecting);
+              if (inMap) {
+                homeNav.removeAttribute('aria-current');
+                mapNav.setAttribute('aria-current', 'page');
+              } else {
+                mapNav.removeAttribute('aria-current');
+                homeNav.setAttribute('aria-current', 'page');
+              }
+            },
+            { threshold: 0.25 }
+          );
+          navObserver.observe(petaSec);
+        }
+      }
     </script>
   </body>
 </html>
