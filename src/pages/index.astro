@@ -181,6 +181,7 @@ const clientPayload = {
                   id={`tab-${d.id}`}
                   role="tab"
                   class="dir-tab"
+                  data-sheen
                   data-door-btn={d.id}
                   aria-selected={active ? 'true' : 'false'}
                   aria-controls="panel"
@@ -255,6 +256,22 @@ const clientPayload = {
               })
             }
           </div>
+
+          <div class="items-swipe-bar" data-door-swipe-bar hidden={initialDoor.items.length <= 1}>
+            <span class="swipe-counter" data-door-swipe-counter>1 / {initialDoor.items.length}</span>
+            <div style="display: flex; gap: 8px">
+              <button type="button" class="act swipe-nav-btn" data-door-prev aria-label="Item sebelumnya">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+              <button type="button" class="act swipe-nav-btn" data-door-next aria-label="Item berikutnya">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18l6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -271,7 +288,7 @@ const clientPayload = {
 
       <div class="mapgrid" data-reveal style="margin-top: 28px">
         <div>
-          <div class="layers" role="group" aria-label="Lapisan peta">
+          <div class="layers" data-pill-group="layers" role="group" aria-label="Lapisan peta">
             <button type="button" class="layer" data-layer-btn="semua" aria-pressed="true">Semua</button>
             <button type="button" class="layer" data-layer-btn="layanan" aria-pressed="false">Layanan</button>
             <button type="button" class="layer" data-layer-btn="wisata" aria-pressed="false">Wisata</button>
@@ -420,6 +437,8 @@ const clientPayload = {
               </div>
             </div>
 
+            <div class="map-hover-tip" data-map-hover-tip aria-hidden="true"></div>
+
             <div class="ctl-row">
               <span class="hint">Geser untuk memutar</span>
               <span style="display: flex; gap: 6px">
@@ -463,7 +482,22 @@ const clientPayload = {
             }
           </div>
 
-          <div class="sheet" data-kec-sheet aria-live="polite">
+          <div class="map-sheet-bar">
+            <div class="map-sheet-bar-meta">
+              <span style="font-size: 12px; font-weight: 600; color: var(--soft)">Kecamatan dipilih</span>
+              <span style="font-size: 18px; font-weight: 800; letter-spacing: -0.02em" data-kec-bar-name>
+                {initialKec.name}
+              </span>
+              <span style="font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums" data-kec-bar-meta>
+                {initialHere.length} info · {formatCoord(initialKec.lat, initialKec.lon)}
+              </span>
+            </div>
+            <button type="button" class="btn btn-primary btn-compact" style="flex: none" data-open-kec-sheet>
+              Lihat detail
+            </button>
+          </div>
+
+          <div class="sheet map-sheet-desktop" data-kec-sheet aria-live="polite">
             <p style="margin: 0; font-size: 14px; font-weight: 600; color: var(--soft)">Kecamatan</p>
             <h3
               style="margin: 2px 0 0; font-size: 32px; line-height: 1.1; font-weight: 800; letter-spacing: -0.025em"
@@ -501,15 +535,66 @@ const clientPayload = {
               href={settings.suggest_url === '#' ? '#komunitas' : settings.suggest_url}
               target={isExternal(settings.suggest_url) ? '_blank' : undefined}
               rel={isExternal(settings.suggest_url) ? 'noopener noreferrer' : undefined}
+              data-kec-suggest
               style="display: inline-block; margin-top: 16px; padding: 10px 0; font-size: 15px; font-weight: 700; color: var(--teal)"
             >
-              Tahu tempat lain di sini? Usulkan
+              Tahu tempat lain di {initialKec.name}? Usulkan
             </a>
           </div>
         </div>
       </div>
     </div>
   </section>
+
+  <dialog id="kec-sheet-dialog" class="bottom-sheet" closedby="any" aria-labelledby="kec-sheet-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="bottom-sheet-head">
+      <div>
+        <p style="margin: 0; font-size: 13px; font-weight: 600; color: var(--soft)">Kecamatan</p>
+        <h3 id="kec-sheet-title" style="margin: 2px 0 0; font-size: 24px; line-height: 1.15; font-weight: 800" data-bs-name>
+          {initialKec.name}
+        </h3>
+      </div>
+      <button type="button" class="act" data-bs-close aria-label="Tutup detail kecamatan">Tutup</button>
+    </div>
+    <div class="bottom-sheet-body">
+      <p
+        style="margin: 0; font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums"
+        data-bs-coord
+      >
+        {formatCoord(initialKec.lat, initialKec.lon)}
+        {initialKec.center ? `, pusat di ${initialKec.center}` : ''}
+      </p>
+      <p style="margin: 12px 0 0; font-size: 16px" data-bs-desc>{initialKec.desc}</p>
+
+      <div data-bs-here-wrap hidden={initialHere.length === 0}>
+        <p style="margin: 18px 0 0; font-size: 14px; font-weight: 700">Di kecamatan ini</p>
+        <ul style="margin: 6px 0 0; padding: 0; list-style: none" data-bs-here>
+          {
+            initialHere.map((h) => (
+              <li style="display: flex; align-items: baseline; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line)">
+                <span aria-hidden="true" style={`width: 10px; height: 10px; flex: none; border-radius: 999px; background: ${h.dot}`} />
+                <span style="flex: 1">
+                  <span style="display: block; font-size: 16px; font-weight: 700">{h.t}</span>
+                  <span style="display: block; font-size: 13px; color: var(--soft)">{h.kind}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <a
+        href={settings.suggest_url === '#' ? '#komunitas' : settings.suggest_url}
+        target={isExternal(settings.suggest_url) ? '_blank' : undefined}
+        rel={isExternal(settings.suggest_url) ? 'noopener noreferrer' : undefined}
+        data-bs-suggest
+        style="display: inline-block; margin-top: 16px; padding: 10px 0; font-size: 15px; font-weight: 700; color: var(--teal)"
+      >
+        Tahu tempat lain di {initialKec.name}? Usulkan
+      </a>
+    </div>
+  </dialog>
 
   <section id="kenali" class="sec">
     <div class="wrap">
@@ -519,7 +604,9 @@ const clientPayload = {
         {
           facts.items.map((fact, idx) => (
             <div class="fact" data-reveal style={`--reveal-delay: ${Math.min(idx, 4) * 55}ms`}>
-              <p class="fact-big" style="margin: 0">{fact.value}</p>
+              <div class="fact-mask">
+                <p class="fact-big" style="margin: 0">{fact.value}</p>
+              </div>
               <p style="margin: 12px 0 0; font-size: 15px; color: var(--soft)">{fact.description}</p>
             </div>
           ))
@@ -740,6 +827,36 @@ const clientPayload = {
         }
       }
 
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+      const heroEl = document.getElementById('beranda');
+      if (heroEl && isFinePointer && !prefersReducedMotion) {
+        let heroRaf = 0;
+        let nextHx = 0;
+        let nextHy = 0;
+        const applyHeroParallax = () => {
+          heroRaf = 0;
+          heroEl.style.setProperty('--hx', nextHx.toFixed(3));
+          heroEl.style.setProperty('--hy', nextHy.toFixed(3));
+        };
+        heroEl.addEventListener(
+          'pointermove',
+          (e) => {
+            const rect = heroEl.getBoundingClientRect();
+            nextHx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+            nextHy = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
+            if (!heroRaf) heroRaf = requestAnimationFrame(applyHeroParallax);
+          },
+          { passive: true }
+        );
+        heroEl.addEventListener('pointerleave', () => {
+          nextHx = 0;
+          nextHy = 0;
+          if (!heroRaf) heroRaf = requestAnimationFrame(applyHeroParallax);
+        });
+      }
+
       let activeLayer: 'semua' | 'layanan' | 'wisata' = 'semua';
       let activeKecId = 'bonjol';
       let rx = 0;
@@ -753,6 +870,35 @@ const clientPayload = {
       const panelTitleEl = document.querySelector<HTMLElement>('[data-panel-title]');
       const panelIntroEl = document.querySelector<HTMLElement>('[data-panel-intro]');
       const panelItemsEl = document.querySelector<HTMLElement>('[data-panel-items]');
+      const doorSwipeBar = document.querySelector<HTMLElement>('[data-door-swipe-bar]');
+      const doorSwipeCounter = document.querySelector<HTMLElement>('[data-door-swipe-counter]');
+      const doorPrevBtn = document.querySelector<HTMLButtonElement>('[data-door-prev]');
+      const doorNextBtn = document.querySelector<HTMLButtonElement>('[data-door-next]');
+
+      const updateSwipeCounter = () => {
+        if (!panelItemsEl || !doorSwipeCounter) return;
+        const cards = panelItemsEl.querySelectorAll<HTMLElement>('.item');
+        const total = cards.length;
+        if (!total) return;
+        const firstW = cards[0]?.offsetWidth || 1;
+        const step = firstW + 12;
+        const idx = Math.min(total - 1, Math.max(0, Math.round(panelItemsEl.scrollLeft / step)));
+        doorSwipeCounter.textContent = `${idx + 1} / ${total}`;
+      };
+
+      panelItemsEl?.addEventListener('scroll', updateSwipeCounter, { passive: true });
+      doorPrevBtn?.addEventListener('click', () => {
+        if (!panelItemsEl) return;
+        const firstCard = panelItemsEl.querySelector<HTMLElement>('.item');
+        const step = (firstCard?.offsetWidth || 280) + 12;
+        panelItemsEl.scrollBy({ left: -step, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      });
+      doorNextBtn?.addEventListener('click', () => {
+        if (!panelItemsEl) return;
+        const firstCard = panelItemsEl.querySelector<HTMLElement>('.item');
+        const step = (firstCard?.offsetWidth || 280) + 12;
+        panelItemsEl.scrollBy({ left: step, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      });
 
       const createExternalIcon = () => {
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -779,6 +925,13 @@ const clientPayload = {
           const isCurrent = btn.dataset.doorBtn === door.id;
           btn.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
           btn.tabIndex = isCurrent ? 0 : -1;
+          if (isCurrent && btn.parentElement && btn.parentElement.scrollWidth > btn.parentElement.clientWidth) {
+            btn.scrollIntoView({
+              behavior: prefersReducedMotion ? 'auto' : 'smooth',
+              block: 'nearest',
+              inline: 'center',
+            });
+          }
           if (isCurrent && focusTab) btn.focus();
         }
 
@@ -843,6 +996,9 @@ const clientPayload = {
         }
 
         panelItemsEl.replaceChildren(fragment);
+        panelItemsEl.scrollLeft = 0;
+        if (doorSwipeBar) doorSwipeBar.hidden = door.items.length <= 1;
+        updateSwipeCounter();
       };
 
       doorBtns.forEach((btn, idx) => {
@@ -888,6 +1044,21 @@ const clientPayload = {
       const kecDescEl = document.querySelector<HTMLElement>('[data-kec-desc]');
       const kecHereWrap = document.querySelector<HTMLElement>('[data-kec-here-wrap]');
       const kecHereList = document.querySelector<HTMLUListElement>('[data-kec-here]');
+      const kecSuggestEl = document.querySelector<HTMLAnchorElement>('[data-kec-suggest]');
+
+      const kecBarNameEl = document.querySelector<HTMLElement>('[data-kec-bar-name]');
+      const kecBarMetaEl = document.querySelector<HTMLElement>('[data-kec-bar-meta]');
+      const openKecSheetBtn = document.querySelector<HTMLButtonElement>('[data-open-kec-sheet]');
+
+      const bsDialog = document.getElementById('kec-sheet-dialog') as HTMLDialogElement | null;
+      const bsCloseBtn = bsDialog?.querySelector<HTMLButtonElement>('[data-bs-close]');
+      const bsNameEl = bsDialog?.querySelector<HTMLElement>('[data-bs-name]');
+      const bsCoordEl = bsDialog?.querySelector<HTMLElement>('[data-bs-coord]');
+      const bsDescEl = bsDialog?.querySelector<HTMLElement>('[data-bs-desc]');
+      const bsHereWrap = bsDialog?.querySelector<HTMLElement>('[data-bs-here-wrap]');
+      const bsHereList = bsDialog?.querySelector<HTMLUListElement>('[data-bs-here]');
+      const bsSuggestEl = bsDialog?.querySelector<HTMLAnchorElement>('[data-bs-suggest]');
+      const mapHoverTip = document.querySelector<HTMLElement>('[data-map-hover-tip]');
 
       const fmtCoord = (v: number) => Math.abs(v).toFixed(3).replace('.', ',') + '°';
 
@@ -1014,11 +1185,17 @@ const clientPayload = {
         }
 
         if (kecNameEl) kecNameEl.textContent = k.name;
-        if (kecCoordEl) {
-          const coordText = `${fmtCoord(k.lat)} ${k.lat >= 0 ? 'LU' : 'LS'}, ${fmtCoord(k.lon)} BT`;
-          kecCoordEl.textContent = k.center ? `${coordText}, pusat di ${k.center}` : coordText;
-        }
+        if (bsNameEl) bsNameEl.textContent = k.name;
+        if (kecBarNameEl) kecBarNameEl.textContent = k.name;
+        const coordLine = `${fmtCoord(k.lat)} ${k.lat >= 0 ? 'LU' : 'LS'}, ${fmtCoord(k.lon)} BT`;
+        const fullCoordText = k.center ? `${coordLine}, pusat di ${k.center}` : coordLine;
+        if (kecCoordEl) kecCoordEl.textContent = fullCoordText;
+        if (bsCoordEl) bsCoordEl.textContent = fullCoordText;
         if (kecDescEl) kecDescEl.textContent = k.desc;
+        if (bsDescEl) bsDescEl.textContent = k.desc;
+        const suggestText = `Tahu tempat lain di ${k.name}? Usulkan`;
+        if (kecSuggestEl) kecSuggestEl.textContent = suggestText;
+        if (bsSuggestEl) bsSuggestEl.textContent = suggestText;
 
         const allForKec = here[k.id] || [];
         const spotEntries: HereEntry[] = (k.spots || []).map((spot) => ({
@@ -1038,11 +1215,13 @@ const clientPayload = {
           hereSel = allForKec.length > 0 ? allForKec : spotEntries;
         }
 
-        if (kecHereWrap && kecHereList) {
-          const hasFilterNote = activeLayer !== 'semua' && hereSel.length === 0;
-          kecHereWrap.hidden = hereSel.length === 0 && !hasFilterNote;
+        if (kecBarMetaEl) {
+          kecBarMetaEl.textContent = `${hereSel.length} info · ${fmtCoord(k.lat)} ${k.lat >= 0 ? 'LU' : 'LS'}`;
+        }
+
+        const buildHereFragment = () => {
           const frag = document.createDocumentFragment();
-          if (hasFilterNote) {
+          if (activeLayer !== 'semua' && hereSel.length === 0) {
             const li = document.createElement('li');
             li.style.cssText = 'padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft)';
             li.textContent = `Belum ada ${activeLayer === 'layanan' ? 'layanan' : 'wisata'} tercatat di kecamatan ini.`;
@@ -1074,11 +1253,87 @@ const clientPayload = {
             li.appendChild(content);
             frag.appendChild(li);
           }
-          kecHereList.replaceChildren(frag);
+          return frag;
+        };
+
+        const hasFilterNote = activeLayer !== 'semua' && hereSel.length === 0;
+        const hideHere = hereSel.length === 0 && !hasFilterNote;
+        if (kecHereWrap && kecHereList) {
+          kecHereWrap.hidden = hideHere;
+          kecHereList.replaceChildren(buildHereFragment());
+        }
+        if (bsHereWrap && bsHereList) {
+          bsHereWrap.hidden = hideHere;
+          bsHereList.replaceChildren(buildHereFragment());
         }
       };
 
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isMobileMapQuery = window.matchMedia('(max-width: 759px)');
+      let supportsDisplayTransition: boolean | undefined;
+
+      const canTransitionDisplay = (): boolean => {
+        if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+        if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+          return false;
+        }
+        const probe = document.createElement('div');
+        probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+        document.body.appendChild(probe);
+        getComputedStyle(probe).display;
+        probe.style.display = 'none';
+        supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+        probe.remove();
+        return supportsDisplayTransition;
+      };
+
+      const supportsTopLayerExit = (): boolean =>
+        Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
+
+      const openBottomSheet = () => {
+        if (!bsDialog || bsDialog.open) return;
+        bsDialog.removeAttribute('data-closing');
+        bsDialog.showModal();
+      };
+
+      const closeBottomSheet = async () => {
+        if (!bsDialog || !bsDialog.open) return;
+        if (!supportsTopLayerExit()) {
+          bsDialog.setAttribute('data-closing', '');
+          const animations = bsDialog.getAnimations({ subtree: true });
+          if (animations.length > 0) {
+            await Promise.race([
+              Promise.allSettled(animations.map((a) => a.finished)),
+              new Promise((r) => setTimeout(r, 600)),
+            ]);
+          }
+          if (!bsDialog.hasAttribute('data-closing')) return;
+          bsDialog.removeAttribute('data-closing');
+        }
+        bsDialog.close();
+      };
+
+      openKecSheetBtn?.addEventListener('click', openBottomSheet);
+      bsCloseBtn?.addEventListener('click', () => {
+        void closeBottomSheet();
+      });
+      bsDialog?.addEventListener('cancel', (e) => {
+        e.preventDefault();
+        void closeBottomSheet();
+      });
+      if (bsDialog && !('closedBy' in HTMLDialogElement.prototype)) {
+        const isOutside = (e: PointerEvent) => {
+          const r = bsDialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        bsDialog.addEventListener('pointerdown', (e) => {
+          pressedOutside = isOutside(e);
+        });
+        bsDialog.addEventListener('pointerup', (e) => {
+          if (pressedOutside && isOutside(e)) void closeBottomSheet();
+        });
+      }
+
       renderPins();
       if (prefersReducedMotion) {
         rx = 52;
@@ -1128,6 +1383,7 @@ const clientPayload = {
           }
           m3dEl.classList.add('dragging');
           sceneEl?.classList.add('live');
+          if (mapHoverTip) mapHoverTip.dataset.visible = 'false';
         }
         if (moved) {
           rz = dragState.rz + dx * 0.35;
@@ -1166,15 +1422,43 @@ const clientPayload = {
         updateCamera();
       });
 
+      m3dEl?.addEventListener('pointerleave', () => {
+        if (mapHoverTip) mapHoverTip.dataset.visible = 'false';
+      });
+
+      const showMapHoverTip = (kecId: string, clientX: number, clientY: number) => {
+        if (!mapHoverTip || !m3dEl || dragState) return;
+        const rect = m3dEl.getBoundingClientRect();
+        const kName = kecNameMap[kecId] || kecId;
+        const all = here[kecId] || [];
+        const count =
+          activeLayer === 'semua' ? all.length : all.filter((h) => h.cat === activeLayer).length;
+        mapHoverTip.textContent = count > 0 ? `${kName} · ${count} info` : kName;
+        const tipW = mapHoverTip.offsetWidth || 120;
+        const x = Math.max(10, Math.min(rect.width - tipW - 10, clientX - rect.left + 12));
+        const y = Math.max(10, Math.min(rect.height - 44, clientY - rect.top - 38));
+        mapHoverTip.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        mapHoverTip.dataset.visible = 'true';
+      };
+
       for (const path of mapPaths) {
         const id = path.dataset.mapKec;
         if (!id) continue;
+        if (isFinePointer) {
+          path.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'mouse') showMapHoverTip(id, e.clientX, e.clientY);
+          });
+          path.addEventListener('pointerleave', () => {
+            if (mapHoverTip) mapHoverTip.dataset.visible = 'false';
+          });
+        }
         path.addEventListener('click', () => {
           if (moved) {
             moved = false;
             return;
           }
           selectKec(id);
+          if (isMobileMapQuery.matches) openBottomSheet();
         });
         path.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -1193,6 +1477,7 @@ const clientPayload = {
               return;
             }
             selectKec(id);
+            if (isMobileMapQuery.matches) openBottomSheet();
           });
         }
       }

@@ -36,7 +36,7 @@ const isCurrent = (match: string) =>
       <span class="brand-text">{siteName}</span>
     </a>
 
-    <nav class="navlinks" aria-label="Utama">
+    <nav class="navlinks" data-pill-group="nav" aria-label="Utama">
       {
         navItems.map((item) => (
           <a href={item.href} aria-current={isCurrent(item.match) ? 'page' : undefined}>
@@ -70,4 +70,5 @@ const isCurrent = (match: string) =>
       </a>
     </div>
   </div>
+  <div class="equator-progress" aria-hidden="true"></div>
 </header>

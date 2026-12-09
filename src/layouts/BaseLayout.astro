@@ -135,12 +135,89 @@ const ogImageUrl = new URL(resolvedOgImage, Astro.site ?? 'https://pasamandev.co
       });
 
       const siteHeader = document.querySelector<HTMLElement>('[data-site-header]');
+      const progressEl = siteHeader?.querySelector<HTMLElement>('.equator-progress');
+      const needsScrollFallback = !window.CSS?.supports?.('animation-timeline', 'scroll()');
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const updateHeaderScroll = () => {
         if (!siteHeader) return;
         siteHeader.dataset.scrolled = window.scrollY > 12 ? 'true' : 'false';
+        if (needsScrollFallback && progressEl) {
+          if (prefersReducedMotion) {
+            progressEl.style.setProperty('--scroll-p', '0');
+          } else {
+            const doc = document.documentElement;
+            const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+            const p = Math.min(1, Math.max(0, window.scrollY / max));
+            progressEl.style.setProperty('--scroll-p', p.toFixed(4));
+          }
+        }
       };
       updateHeaderScroll();
       window.addEventListener('scroll', updateHeaderScroll, { passive: true });
+
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        document.addEventListener(
+          'pointermove',
+          (e) => {
+            const el = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-sheen]');
+            if (!el) return;
+            const rect = el.getBoundingClientRect();
+            el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+          },
+          { passive: true }
+        );
+      }
+
+      const initPillGroups = () => {
+        const groups = document.querySelectorAll<HTMLElement>('[data-pill-group]');
+        for (const group of groups) {
+          const indicator = document.createElement('span');
+          indicator.className = 'pill-indicator';
+          indicator.setAttribute('aria-hidden', 'true');
+          group.prepend(indicator);
+          group.dataset.pillReady = 'true';
+
+          const getActiveItem = () =>
+            group.querySelector<HTMLElement>('[aria-current="page"], [aria-pressed="true"]');
+
+          const movePill = (target: HTMLElement | null) => {
+            if (!target || target.offsetWidth === 0 || target.offsetHeight === 0) {
+              indicator.style.opacity = '0';
+              return;
+            }
+            indicator.style.opacity = '1';
+            indicator.style.width = `${target.offsetWidth}px`;
+            indicator.style.height = `${target.offsetHeight}px`;
+            indicator.style.transform = `translate3d(${target.offsetLeft}px, ${target.offsetTop}px, 0)`;
+          };
+
+          const syncActive = () => movePill(getActiveItem());
+          requestAnimationFrame(syncActive);
+
+          const attrObserver = new MutationObserver(syncActive);
+          attrObserver.observe(group, {
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['aria-pressed', 'aria-current'],
+          });
+
+          if (typeof ResizeObserver !== 'undefined') {
+            const resizeObserver = new ResizeObserver(syncActive);
+            resizeObserver.observe(group);
+          } else {
+            window.addEventListener('resize', syncActive);
+          }
+
+          if (group.dataset.pillGroup === 'nav') {
+            for (const link of group.querySelectorAll<HTMLElement>('a')) {
+              link.addEventListener('pointerenter', () => movePill(link));
+            }
+            group.addEventListener('pointerleave', syncActive);
+          }
+        }
+      };
+      initPillGroups();
 
       const revealEls = document.querySelectorAll<HTMLElement>('[data-reveal]');
       if (revealEls.length > 0) {

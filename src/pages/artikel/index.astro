@@ -28,7 +28,7 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
   <section class="sec" style="padding-top: 32px">
     <div class="wrap">
       <div class="toolbar">
-        <div class="filter-chips" role="group" aria-label="Filter kategori artikel">
+        <div class="filter-chips" data-pill-group="chips" role="group" aria-label="Filter kategori artikel">
           <button type="button" class="chip" data-filter-cat="all" aria-pressed="true">Semua</button>
           {
             hasFeatured && (
@@ -69,6 +69,7 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
                 href={`/artikel/${article.id}`}
                 class="card"
                 data-reveal
+                data-sheen
                 style={`--reveal-delay: ${Math.min(idx, 5) * 45}ms`}
                 data-article-card
                 data-category={article.data.category}

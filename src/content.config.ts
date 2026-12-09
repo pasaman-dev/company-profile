@@ -21,10 +21,10 @@ const settings = defineCollection({
     og_image: withFallback('/images/brand/logo.png'),
     search_placeholder: withFallback('Coba: paspor, rumah sakit, air panas'),
     doors_heading: withFallback('Butuh apa hari ini?'),
-    doors_lead: withFallback('Pilih satu kategori. Isinya kami rangkum dari situs resmi dan media lokal.'),
+    doors_lead: withFallback('Pilih satu pintu. Isinya kami rangkum dari situs resmi dan media lokal.'),
     map_heading: withFallback('Jelajahi 12 kecamatan'),
     map_lead: withFallback(
-      'Ketuk kecamatan untuk melihat apa saja yang ada di sana. Pilar menandai jumlah layanan dan tempat wisata, dinding oranye adalah garis khatulistiwa.'
+      'Pilih kecamatan untuk melihat layanan dan tempat menariknya. Tinggi pilar menandai jumlah info, dinding oranye adalah garis 0° khatulistiwa.'
     ),
     projects_heading: withFallback('Yang sedang kami bangun'),
     join_url: withFallback('#'),

@@ -28,7 +28,7 @@ const hasFeatured = items.some((item) => item.data.featured);
       {items.length > 0 && (
         <div class="toolbar">
           {hasFeatured ? (
-            <div class="filter-chips" role="group" aria-label="Filter foto galeri">
+            <div class="filter-chips" data-pill-group="chips" role="group" aria-label="Filter foto galeri">
               <button type="button" class="chip" data-gallery-filter="all" aria-pressed="true">Semua</button>
               <button type="button" class="chip" data-gallery-filter="featured" aria-pressed="false">Sorotan</button>
             </div>
@@ -61,6 +61,7 @@ const hasFeatured = items.some((item) => item.data.featured);
                   type="button"
                   class="gallery-card"
                   data-reveal
+                  data-sheen
                   style={`--reveal-delay: ${Math.min(idx, 5) * 45}ms`}
                   data-gallery-item
                   data-featured={item.data.featured ? 'true' : 'false'}

@@ -28,7 +28,7 @@ const typesPresent = Array.from(new Set(projects.map((p) => p.data.project_type)
     <div class="wrap">
       {projects.length > 0 && (
         <div class="toolbar">
-          <div class="filter-chips" role="group" aria-label="Filter tipe project">
+          <div class="filter-chips" data-pill-group="chips" role="group" aria-label="Filter tipe project">
             <button type="button" class="chip" data-filter-type="all" aria-pressed="true">Semua</button>
             {
               typesPresent.map((t) => (
@@ -66,6 +66,7 @@ const typesPresent = Array.from(new Set(projects.map((p) => p.data.project_type)
                   href={`/project/${project.id}`}
                   class="card"
                   data-reveal
+                  data-sheen
                   style={`--reveal-delay: ${Math.min(idx, 5) * 45}ms`}
                   data-project-card
                   data-type={project.data.project_type}
