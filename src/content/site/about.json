@@ -1,0 +1,54 @@
+{
+  "page_title": "Tentang Pasamandev",
+  "page_lead": "Komunitas digital anak nagari Pasaman yang terbuka untuk pelajar, mahasiswa, praktisi, dan perantau.",
+  "page_description": "Mengenal komunitas digital Pasamandev, kegiatan rutin, budaya belajar bersama, dan cara ikut berkontribusi untuk Kabupaten Pasaman.",
+  "story_heading": "Dari kampung halaman, terbuka untuk semua",
+  "story_paragraphs": [
+    "Pasamandev lahir dari kebutuhan sederhana: anak muda dan penggiat teknologi di Kabupaten Pasaman butuh ruang berkumpul yang setara untuk saling berbagi ilmu tanpa harus menunggu pindah ke kota besar.",
+    "Di sini tidak ada jarak antara pemula dan yang sudah lama bekerja di industri. Kami belajar bersama lewat pertemuan santai, merawat portal terbuka Pintu Pasaman untuk warga, serta mengerjakan project digital bersama."
+  ],
+  "pillars_heading": "Yang kami kerjakan",
+  "pillars": [
+    {
+      "title": "Belajar bareng tanpa senioritas",
+      "description": "Meetup, ngoding bareng, sharing session, dan workshop rutin untuk pemula maupun praktisi."
+    },
+    {
+      "title": "Bangun project terbuka",
+      "description": "Website, alat bantu, dan eksperimen kode yang dikerjakan bersama lewat GitHub agar menjadi portofolio nyata."
+    },
+    {
+      "title": "Merawat Pintu Pasaman",
+      "description": "Menyusun direktori layanan resmi dan peta 12 kecamatan agar mudah diakses warga, pendatang, dan perantau."
+    }
+  ],
+  "contribute_heading": "Tiga cara ikut berkontribusi",
+  "contribute_lead": "Kamu tidak perlu menunggu mahir ngoding untuk mulai ikut membantu.",
+  "contribute_paths": [
+    {
+      "role": "Warga & perantau",
+      "title": "Lengkapi info 12 kecamatan",
+      "description": "Bantu perbarui data layanan publik, puskesmas, atau tempat wisata di nagari dan kecamatanmu.",
+      "action_label": "Lihat peta Pasaman",
+      "action_url": "/#peta"
+    },
+    {
+      "role": "Penulis & pengajar",
+      "title": "Bagikan catatan belajar",
+      "description": "Tulis panduan ringan seputar teknologi, karier IT, atau isi sesi berbagi pada pertemuan rutin.",
+      "action_label": "Baca artikel komunitas",
+      "action_url": "/artikel/"
+    },
+    {
+      "role": "Developer & desainer",
+      "title": "Ikut kembangkan project terbuka",
+      "description": "Bantu perbaikan tampilan, data peta, atau fitur baru pada repositori terbuka Pasamandev di GitHub.",
+      "action_label": "Buka GitHub Pasamandev",
+      "action_url": "https://github.com/pasaman-dev/company-profile"
+    }
+  ],
+  "collab_heading": "Kolaborasi untuk Pasaman",
+  "collab_description": "Kami terbuka untuk kerja sama dengan sekolah, kampus, komunitas lokal, dan kegiatan warga di Kabupaten Pasaman.",
+  "contact_email": "",
+  "repo_url": "https://github.com/pasaman-dev/company-profile"
+}

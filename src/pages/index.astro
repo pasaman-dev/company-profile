@@ -3,7 +3,13 @@ import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import DoorIcon from '../components/DoorIcon.astro';
 import { COUNTY_OUTLINE_PATH, KECAMATAN_GEOMETRY, TOPO_PATH } from '../data/pasaman-map';
-import { ARTICLE_CATEGORY_LABELS, PROJECT_STATUS_LABELS } from '../data/labels';
+import {
+  ARTICLE_CATEGORY_LABELS,
+  EVENT_FORMAT_LABELS,
+  EVENT_STATUS_LABELS,
+  PROJECT_STATUS_LABELS,
+  formatDateId,
+} from '../data/labels';
 
 const settingsEntry = await getEntry('settings', 'settings');
 const settings = settingsEntry!.data;
@@ -20,9 +26,16 @@ const featuredProjects = allProjects.filter((p) => p.data.featured).slice(0, 4);
 const allArticles = (await getCollection('articles')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
+const latestArticles = allArticles.slice(0, 3);
 const allGallery = (await getCollection('gallery')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
+const allEvents = (await getCollection('events')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const nextEvent = allEvents
+  .filter((e) => e.data.status === 'upcoming' || e.data.status === 'open')
+  .sort((a, b) => a.data.date.getTime() - b.data.date.getTime())[0];
 
 const kecById = new Map(kecEntries.map((k) => [k.data.id, k.data]));
 
@@ -113,6 +126,12 @@ const clientPayload = {
     title: g.data.title,
     caption: g.data.caption ?? '',
   })),
+  events: allEvents.map((ev) => ({
+    id: ev.id,
+    title: ev.data.title,
+    excerpt: ev.data.excerpt,
+    location: ev.data.location,
+  })),
   mapGeo: KECAMATAN_GEOMETRY.map((g) => ({
     id: g.id,
     path: g.path,
@@ -176,6 +195,12 @@ const clientPayload = {
       <div data-reveal>
         <h2 class="h2">{settings.about_heading}</h2>
         <p class="lead" style="margin-top: 16px">{settings.about_description}</p>
+        <a
+          href="/tentang/"
+          style="display: inline-block; margin-top: 18px; font-size: 15px; font-weight: 700; color: var(--teal); text-decoration: none"
+        >
+          Kenali Pasamandev & cara kontribusi
+        </a>
       </div>
 
       <ul class="about-rows" data-reveal style="--reveal-delay: 80ms">
@@ -711,8 +736,8 @@ const clientPayload = {
               Gabung komunitas
             </a>
           ) : (
-            <a href="/galeri/" class="btn" style="background: var(--orange); color: #1B0E05">
-              Lihat kegiatan kami
+            <a href="/kegiatan/" class="btn" style="background: var(--orange); color: #1B0E05">
+              Lihat kegiatan & agenda
             </a>
           )}
           {hasSuggestUrl && (
@@ -767,6 +792,60 @@ const clientPayload = {
               </p>
             )
           }
+        </div>
+
+        {nextEvent && (
+          <div style="margin-top: 28px">
+            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px">
+              <h3 style="margin: 0; font-size: 15px; font-weight: 700">Agenda terdekat</h3>
+              <a href="/kegiatan/" style="font-size: 14px; font-weight: 600; color: #F2A06D; text-decoration: none">
+                Semua kegiatan
+              </a>
+            </div>
+            <a class="event-spotlight" href={`/kegiatan/${nextEvent.id}/`}>
+              <span style="font-size: 13px; font-weight: 700; color: #F2A06D">
+                {EVENT_STATUS_LABELS[nextEvent.data.status] ?? nextEvent.data.status} · {EVENT_FORMAT_LABELS[nextEvent.data.format] ?? nextEvent.data.format}
+              </span>
+              <span style="font-size: 18px; font-weight: 800; line-height: 1.25">{nextEvent.data.title}</span>
+              <span style="font-size: 14px; color: #C9D2CC">
+                {formatDateId(nextEvent.data.date)}
+                {nextEvent.data.time ? ` · ${nextEvent.data.time}` : ''} · {nextEvent.data.location}
+              </span>
+            </a>
+          </div>
+        )}
+
+        {latestArticles.length > 0 && (
+          <div style="margin-top: 28px">
+            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px">
+              <h3 style="margin: 0; font-size: 15px; font-weight: 700">Artikel terbaru</h3>
+              <a href="/artikel/" style="font-size: 14px; font-weight: 600; color: #F2A06D; text-decoration: none">
+                Semua artikel
+              </a>
+            </div>
+            <div class="editorial-list">
+              {
+                latestArticles.map((article) => (
+                  <a class="editorial-row" href={`/artikel/${article.id}/`}>
+                    <span class="editorial-row-title">{article.data.title}</span>
+                    <span class="editorial-row-meta">
+                      <span style="color: #F2A06D; font-weight: 600">
+                        {ARTICLE_CATEGORY_LABELS[article.data.category] ?? article.data.category}
+                      </span>
+                      <span>·</span>
+                      <span>{formatDateId(article.data.date)}</span>
+                    </span>
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        )}
+
+        <div style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; font-weight: 600">
+          <a href="/kegiatan/" style="color: #C9D2CC; text-decoration: none">Semua kegiatan</a>
+          <a href="/galeri/" style="color: #C9D2CC; text-decoration: none">Galeri kegiatan</a>
+          <a href="/tentang/" style="color: #C9D2CC; text-decoration: none">Tentang & kontribusi</a>
         </div>
 
         {activeSocials.length > 0 && (
@@ -840,6 +919,12 @@ const clientPayload = {
       title: string;
       caption: string;
     }
+    interface SearchEvent {
+      id: string;
+      title: string;
+      excerpt: string;
+      location: string;
+    }
 
     const dataEl = document.getElementById('pintu-data');
     if (dataEl?.textContent) {
@@ -849,6 +934,7 @@ const clientPayload = {
         projects: SearchProject[];
         articles: SearchArticle[];
         gallery: SearchGallery[];
+        events: SearchEvent[];
         mapGeo: { id: string; path: string; pinX: number; pinY: number }[];
         suggestUrl: string;
       };
@@ -1644,6 +1730,19 @@ const clientPayload = {
               t: g.title,
               d: g.caption || 'Dokumentasi kegiatan komunitas',
               href: '/galeri/',
+              ext: false,
+            });
+          }
+        }
+
+        for (const ev of payload.events || []) {
+          const hay = `${ev.title} ${ev.excerpt} ${ev.location}`.toLowerCase();
+          if (hay.includes(ql)) {
+            matches.push({
+              door: 'Kegiatan',
+              t: ev.title,
+              d: `${ev.location} · ${ev.excerpt}`,
+              href: `/kegiatan/${ev.id}/`,
               ext: false,
             });
           }

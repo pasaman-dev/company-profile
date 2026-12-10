@@ -11,12 +11,12 @@ const joinHref = joinUrl && joinUrl !== '#' ? joinUrl : '/#gabung';
 const isExternalJoin = joinHref.startsWith('http');
 
 const navItems = [
-  { label: 'Komunitas', href: '/#komunitas', match: '' },
-  { label: 'Direktori', href: '/#butuh', match: '' },
   { label: 'Peta', href: '/#peta', match: '' },
   { label: 'Project', href: '/project/', match: '/project' },
+  { label: 'Kegiatan', href: '/kegiatan/', match: '/kegiatan' },
   { label: 'Artikel', href: '/artikel/', match: '/artikel' },
   { label: 'Galeri', href: '/galeri/', match: '/galeri' },
+  { label: 'Tentang', href: '/tentang/', match: '/tentang' },
 ];
 
 const isCurrent = (match: string) =>

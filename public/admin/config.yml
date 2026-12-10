@@ -61,6 +61,9 @@ collections:
           - { label: Judul Halaman Galeri, name: gallery_page_title, widget: string, required: false }
           - { label: Pengantar Halaman Galeri, name: gallery_page_lead, widget: text, required: false }
           - { label: Deskripsi SEO Halaman Galeri, name: gallery_page_description, widget: text, required: false }
+          - { label: Judul Halaman Kegiatan, name: events_page_title, widget: string, required: false }
+          - { label: Pengantar Halaman Kegiatan, name: events_page_lead, widget: text, required: false }
+          - { label: Deskripsi SEO Halaman Kegiatan, name: events_page_description, widget: text, required: false }
           - { label: Teks Lokasi Footer, name: footer_location, widget: string }
           - { label: Teks Disclaimer Footer, name: footer_disclaimer, widget: string }
 
@@ -77,6 +80,41 @@ collections:
             fields:
               - { label: Angka / Sorotan, name: value, widget: string }
               - { label: Keterangan, name: description, widget: text }
+
+      - name: about
+        label: Tentang & Cara Kontribusi
+        file: src/content/site/about.json
+        fields:
+          - { label: Judul Halaman, name: page_title, widget: string }
+          - { label: Pengantar Halaman, name: page_lead, widget: text }
+          - { label: Deskripsi SEO, name: page_description, widget: text }
+          - { label: Judul Cerita, name: story_heading, widget: string }
+          - label: Paragraf Cerita
+            name: story_paragraphs
+            widget: list
+            field: { label: Paragraf, name: paragraph, widget: text }
+          - { label: Judul Bagian Pekerjaan, name: pillars_heading, widget: string }
+          - label: Daftar Pekerjaan Komunitas
+            name: pillars
+            widget: list
+            fields:
+              - { label: Judul, name: title, widget: string }
+              - { label: Keterangan, name: description, widget: text }
+          - { label: Judul Jalur Kontribusi, name: contribute_heading, widget: string }
+          - { label: Pengantar Jalur Kontribusi, name: contribute_lead, widget: string }
+          - label: Tiga Jalur Kontribusi
+            name: contribute_paths
+            widget: list
+            fields:
+              - { label: Peran, name: role, widget: string }
+              - { label: Judul, name: title, widget: string }
+              - { label: Penjelasan, name: description, widget: text }
+              - { label: Teks Tombol, name: action_label, widget: string }
+              - { label: Tautan Tombol, name: action_url, widget: string, required: false }
+          - { label: Judul Ajakan Kolaborasi, name: collab_heading, widget: string }
+          - { label: Deskripsi Kolaborasi, name: collab_description, widget: text }
+          - { label: Email Kontak Resmi, name: contact_email, widget: string, required: false, hint: "Kosongkan bila belum ada email aktif." }
+          - { label: Link Repository GitHub, name: repo_url, widget: string, required: false }
 
   - name: doors
     label: Pintu Direktori
@@ -230,3 +268,38 @@ collections:
       - { label: Foto, name: image, widget: image }
       - { label: Keterangan, name: caption, widget: string, required: false }
       - { label: Tampilkan di Sorotan, name: featured, widget: boolean, default: true }
+
+  - name: events
+    label: Kegiatan & Agenda
+    label_singular: Kegiatan
+    folder: src/content/events
+    media_folder: /public/images/gallery
+    public_folder: /images/gallery
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: Nama Kegiatan, name: title, widget: string }
+      - { label: Tanggal, name: date, widget: datetime, time_format: false, format: YYYY-MM-DD }
+      - { label: Waktu (opsional), name: time, widget: string, required: false, hint: "Contoh: 09.00 - 12.00 WIB" }
+      - { label: Lokasi / Media, name: location, widget: string }
+      - label: Format
+        name: format
+        widget: select
+        default: offline
+        options:
+          - { label: Tatap muka, value: offline }
+          - { label: Online, value: online }
+          - { label: Hybrid, value: hybrid }
+      - label: Status
+        name: status
+        widget: select
+        default: upcoming
+        options:
+          - { label: Akan datang, value: upcoming }
+          - { label: Pendaftaran dibuka, value: open }
+          - { label: Selesai, value: completed }
+      - { label: Ringkasan Singkat, name: excerpt, widget: text }
+      - { label: Link Pendaftaran (opsional), name: register_url, widget: string, required: false }
+      - { label: Gambar Sampul (opsional), name: cover, widget: image, required: false }
+      - { label: Sorotan Beranda, name: featured, widget: boolean, default: false }
+      - { label: Detail Kegiatan, name: body, widget: markdown }

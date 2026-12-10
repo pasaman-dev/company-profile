@@ -22,6 +22,18 @@ export const ARTICLE_CATEGORY_LABELS: Record<string, string> = {
   teknologi: 'Teknologi',
 };
 
+export const EVENT_STATUS_LABELS: Record<string, string> = {
+  upcoming: 'Akan datang',
+  open: 'Pendaftaran dibuka',
+  completed: 'Selesai',
+};
+
+export const EVENT_FORMAT_LABELS: Record<string, string> = {
+  offline: 'Tatap muka',
+  online: 'Online',
+  hybrid: 'Hybrid',
+};
+
 const dateFormatter = new Intl.DateTimeFormat('id-ID', {
   day: 'numeric',
   month: 'long',

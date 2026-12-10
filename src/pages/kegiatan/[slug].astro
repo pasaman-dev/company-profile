@@ -1,0 +1,82 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { EVENT_FORMAT_LABELS, EVENT_STATUS_LABELS, formatDateId } from '../../data/labels';
+
+export async function getStaticPaths() {
+  const events = await getCollection('events');
+  return events.map((event) => ({
+    params: { slug: event.id },
+    props: { event },
+  }));
+}
+
+const { event } = Astro.props;
+const { Content } = await render(event);
+const data = event.data;
+const hasRegisterUrl = Boolean(data.register_url && data.register_url.startsWith('http') && data.status !== 'completed');
+---
+
+<BaseLayout title={data.title} description={data.excerpt} ogImage={data.cover}>
+  <section class="sec" style="padding-top: 32px">
+    <div class="wrap detail-wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Beranda</a>
+        <span aria-hidden="true">/</span>
+        <a href="/kegiatan/">Kegiatan</a>
+        <span aria-hidden="true">/</span>
+        <span style="color: var(--ink)">{data.title}</span>
+      </nav>
+
+      <div class="badge-row">
+        <span class={data.status === 'completed' ? 'badge badge-neutral' : 'badge'}>
+          {EVENT_STATUS_LABELS[data.status] ?? data.status}
+        </span>
+        <span class="badge badge-orange">
+          {EVENT_FORMAT_LABELS[data.format] ?? data.format}
+        </span>
+      </div>
+
+      <h1 class="page-title" style="margin-top: 14px">{data.title}</h1>
+      <p class="lead" style="margin-top: 14px">{data.excerpt}</p>
+
+      <div class="event-meta-list" style="margin-top: 18px">
+        <span>Tanggal: {formatDateId(data.date)}</span>
+        {data.time && <span>Waktu: {data.time}</span>}
+        <span>Lokasi: {data.location}</span>
+      </div>
+
+      {hasRegisterUrl && data.register_url && (
+        <div style="margin-top: 22px">
+          <a
+            href={data.register_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary btn-compact"
+          >
+            Daftar hadir
+          </a>
+        </div>
+      )}
+
+      {data.cover && (
+        <figure class="cover-frame">
+          <img src={data.cover} alt={data.title} />
+        </figure>
+      )}
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <div style="margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 18px">
+        <a href="/kegiatan/" style="font-weight: 700; color: var(--teal); text-decoration: none">
+          Kembali ke daftar kegiatan
+        </a>
+        <a href="/galeri/" style="font-weight: 700; color: var(--soft); text-decoration: none">
+          Lihat galeri foto
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

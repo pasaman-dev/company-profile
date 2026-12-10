@@ -1,0 +1,134 @@
+---
+import { getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const aboutEntry = await getEntry('about', 'about');
+const about = aboutEntry!.data;
+const isExternal = (url: string | null | undefined) => Boolean(url && url.startsWith('http'));
+const email = about.contact_email?.trim() || '';
+---
+
+<BaseLayout title={about.page_title} description={about.page_description}>
+  <section class="page-head">
+    <div class="wrap">
+      <h1 class="page-title">{about.page_title}</h1>
+      <p class="lead">{about.page_lead}</p>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top: 36px">
+    <div class="wrap about-grid">
+      <div data-reveal>
+        <h2 class="h2" style="font-size: clamp(24px, 3.2vw, 34px)">{about.story_heading}</h2>
+        <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 14px; max-width: 58ch; font-size: 17px; line-height: 1.7">
+          {about.story_paragraphs.map((paragraph) => (
+            <p style="margin: 0">{paragraph}</p>
+          ))}
+        </div>
+      </div>
+
+      <div data-reveal style="--reveal-delay: 80ms">
+        <h2 style="margin: 0 0 14px; font-size: 16px; font-weight: 700; color: var(--soft)">
+          {about.pillars_heading}
+        </h2>
+        <ul class="pillar-list">
+          {about.pillars.map((pillar) => (
+            <li class="pillar-item">
+              <strong style="display: block; font-size: 17px; font-weight: 800">{pillar.title}</strong>
+              <span style="display: block; margin-top: 4px; font-size: 15px; color: var(--soft)">
+                {pillar.description}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section
+    class="sec"
+    style="background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)"
+  >
+    <div class="wrap">
+      <h2 class="h2" style="font-size: clamp(24px, 3.5vw, 36px)">{about.contribute_heading}</h2>
+      <p class="lead">{about.contribute_lead}</p>
+
+      <div class="contribute-grid" style="margin-top: 26px">
+        {about.contribute_paths.map((item, idx) => {
+          const url = item.action_url?.trim() || '';
+          const validUrl = url && url !== '#';
+          return (
+            <div
+              class="contribute-card"
+              data-reveal
+              data-sheen
+              style={`--reveal-delay: ${Math.min(idx, 3) * 55}ms`}
+            >
+              <span style="font-size: 13px; font-weight: 700; color: var(--teal)">{item.role}</span>
+              <h3 style="margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800">
+                {item.title}
+              </h3>
+              <p style="margin: 0; font-size: 15px; color: var(--soft)">{item.description}</p>
+              {validUrl && (
+                <div class="acts">
+                  <a
+                    href={url}
+                    class="act"
+                    target={isExternal(url) ? '_blank' : undefined}
+                    rel={isExternal(url) ? 'noopener noreferrer' : undefined}
+                  >
+                    {item.action_label}
+                    {isExternal(url) && (
+                      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 17L17 7M8 7h9v9" />
+                      </svg>
+                    )}
+                  </a>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="collab-box" data-reveal>
+        <div style="max-width: 56ch">
+          <h2 class="h2" style="font-size: clamp(24px, 3.2vw, 34px)">{about.collab_heading}</h2>
+          <p style="margin: 12px 0 0; font-size: 16px; color: #C9D2CC">{about.collab_description}</p>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <a
+            href={about.repo_url}
+            class="btn btn-compact"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="background: var(--orange); color: #1B0E05"
+          >
+            Buka GitHub Pasamandev
+          </a>
+          {email && (
+            <a
+              href={`mailto:${email}`}
+              class="btn btn-compact"
+              style="border: 1px solid rgba(238, 241, 228, 0.4)"
+            >
+              Kirim email
+            </a>
+          )}
+          <a
+            href="/kegiatan/"
+            class="btn btn-compact"
+            style="border: 1px solid rgba(238, 241, 228, 0.4)"
+          >
+            Lihat kegiatan
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -69,6 +69,13 @@ const settings = defineCollection({
     gallery_page_description: withFallback(
       'Dokumentasi meetup, ngoding bareng, sharing session, dan workshop komunitas Pasamandev di Kabupaten Pasaman.'
     ),
+    events_page_title: withFallback('Kegiatan & Agenda'),
+    events_page_lead: withFallback(
+      'Jadwal pertemuan rutin, workshop, sesi berbagi, dan arsip kegiatan komunitas Pasamandev.'
+    ),
+    events_page_description: withFallback(
+      'Agenda pertemuan, workshop, ngoding bareng, dan arsip kegiatan komunitas digital Pasamandev di Kabupaten Pasaman.'
+    ),
     footer_location: z.string(),
     footer_disclaimer: z.string(),
   }),
@@ -194,12 +201,66 @@ const gallery = defineCollection({
   }),
 });
 
+const about = defineCollection({
+  loader: glob({ pattern: 'about.json', base: './src/content/site' }),
+  schema: z.object({
+    page_title: z.string(),
+    page_lead: z.string(),
+    page_description: z.string(),
+    story_heading: z.string(),
+    story_paragraphs: z.array(z.string()),
+    pillars_heading: z.string(),
+    pillars: z.array(
+      z.object({
+        title: z.string(),
+        description: z.string(),
+      })
+    ),
+    contribute_heading: z.string(),
+    contribute_lead: z.string(),
+    contribute_paths: z.array(
+      z.object({
+        role: z.string(),
+        title: z.string(),
+        description: z.string(),
+        action_label: z.string(),
+        action_url: z.string().nullish(),
+      })
+    ),
+    collab_heading: z.string(),
+    collab_description: z.string(),
+    contact_email: z.string().nullish(),
+    repo_url: withFallback('https://github.com/pasaman-dev/company-profile'),
+  }),
+});
+
+const events = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/events' }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    time: z.string().nullish(),
+    location: z.string(),
+    format: z.enum(['offline', 'online', 'hybrid']).default('offline'),
+    status: z.enum(['upcoming', 'open', 'completed']).default('upcoming'),
+    excerpt: z.string(),
+    register_url: z.string().nullish(),
+    cover: z.string().nullish(),
+    featured: z
+      .boolean()
+      .nullish()
+      .transform((v) => v ?? false),
+  }),
+});
+
 export const collections = {
   settings,
   facts,
+  about,
   doors,
   kecamatan,
   projects,
   articles,
   gallery,
+  events,
 };

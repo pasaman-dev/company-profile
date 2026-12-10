@@ -21,7 +21,7 @@
   "join_url": "https://www.instagram.com/pasamandev",
   "suggest_url": "https://www.instagram.com/pasamandev",
   "community_heading": "Tidak perlu jago dulu untuk ikut.",
-  "community_description": "Pasamandev terbuka untuk siapa pun yang mau belajar teknologi bersama, termasuk yang baru mulai. Datang ke pertemuan rutin, ikut mengerjakan project, atau bantu melengkapi informasi di Pintu Pasaman.",
+  "community_description": "Komunitas digital anak nagari Pasaman. Baru mulai belajar ngoding, merintis karier IT, atau perantau yang ingin ikut berkarya untuk kampung halaman, kamu tidak perlu menunggu mahir untuk bergabung.",
   "socials": [
     {
       "name": "Instagram",
@@ -49,6 +49,9 @@
   "gallery_page_title": "Galeri Kegiatan",
   "gallery_page_lead": "Potret pertemuan, workshop, ngoding bareng, dan kolaborasi komunitas anak nagari di Kabupaten Pasaman.",
   "gallery_page_description": "Dokumentasi meetup, ngoding bareng, sharing session, dan workshop komunitas Pasamandev di Kabupaten Pasaman.",
+  "events_page_title": "Kegiatan & Agenda",
+  "events_page_lead": "Jadwal pertemuan rutin, workshop, sesi berbagi, dan arsip kegiatan komunitas Pasamandev.",
+  "events_page_description": "Agenda pertemuan, workshop, ngoding bareng, dan arsip kegiatan komunitas digital Pasamandev di Kabupaten Pasaman.",
   "footer_location": "Pasamandev, Pasaman, Sumatera Barat.",
   "footer_disclaimer": "Informasi dirangkum komunitas. Untuk keputusan penting, cek situs resminya."
 }
