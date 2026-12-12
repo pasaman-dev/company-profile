@@ -26,20 +26,13 @@ const settings = defineCollection({
       .transform((v) => (v && v.trim() ? v.trim() : '')),
     about_heading: withFallback('Yang kami kerjakan'),
     about_description: withFallback(
-      'Kami bertemu rutin untuk belajar teknologi bersama. Hasilnya kami bagikan lewat tulisan dan kami pakai untuk mendorong literasi digital warga.'
+      'Kami bertemu rutin untuk belajar teknologi bersama, berbagi catatan lewat tulisan, dan mengerjakan project digital terbuka untuk Kabupaten Pasaman.'
     ),
-    search_placeholder: withFallback('Coba: paspor, rumah sakit, air panas'),
-    doors_heading: withFallback('Butuh apa hari ini?'),
-    doors_lead: withFallback(
-      'Pintu Pasaman adalah direktori yang kami susun dari situs resmi dan media lokal. Cari langsung, atau pilih salah satu pintu.'
+    projects_heading: withFallback('Karya komunitas'),
+    projects_lead: withFallback(
+      'Project digital yang dibangun dan dirawat bersama anggota komunitas, termasuk portal informasi dan peta Pasaman yang dikembangkan terpisah.'
     ),
-    map_heading: withFallback('Peta 12 kecamatan'),
-    map_lead: withFallback(
-      'Pilih kecamatan untuk melihat layanan dan tempat yang sudah tercatat. Tinggi pilar menunjukkan jumlah info, dan dinding oranye menandai garis khatulistiwa (0°).'
-    ),
-    projects_heading: withFallback('Yang sedang kami bangun'),
     join_url: withFallback('#'),
-    suggest_url: withFallback('#'),
     community_heading: z.string(),
     community_description: z.string(),
     socials: z.array(
@@ -53,7 +46,7 @@ const settings = defineCollection({
       'Website, peta, dan data yang kami kerjakan untuk warga Pasaman dan mitra lokal.'
     ),
     projects_page_description: withFallback(
-      'Project Pasamandev: direktori layanan Pintu Pasaman, peta 12 kecamatan, ringkasan data Pasaman, dan website untuk mitra lokal.'
+      'Daftar project komunitas Pasamandev: portal informasi, peta digital, ringkasan data Pasaman, dan website untuk mitra lokal.'
     ),
     articles_page_title: withFallback('Artikel & Catatan'),
     articles_page_lead: withFallback(
@@ -93,50 +86,6 @@ const facts = defineCollection({
         description: z.string(),
       })
     ),
-  }),
-});
-
-const doors = defineCollection({
-  loader: glob({ pattern: '*.json', base: './src/content/doors' }),
-  schema: z.object({
-    id: z.string(),
-    order: z.number(),
-    title: z.string(),
-    icon: z.enum(['building', 'heart', 'mountain', 'news', 'chart']),
-    size: z.enum(['normal', 'small']).nullish(),
-    line: z.string(),
-    intro: z.string(),
-    items: z.array(
-      z.object({
-        title: z.string(),
-        description: z.string(),
-        url: z.string().nullish(),
-        domain: z.string().nullish(),
-        tel: z.string().nullish(),
-        kecamatan: z.string().nullish(),
-      })
-    ),
-  }),
-});
-
-const kecamatan = defineCollection({
-  loader: glob({ pattern: '*.json', base: './src/content/kecamatan' }),
-  schema: z.object({
-    id: z.string(),
-    key: z.string(),
-    order: z.number(),
-    name: z.string(),
-    lat: z.number(),
-    lon: z.number(),
-    center: z
-      .string()
-      .nullish()
-      .transform((v) => v ?? ''),
-    desc: z.string(),
-    spots: z
-      .array(z.string())
-      .nullish()
-      .transform((v) => v ?? []),
   }),
 });
 
@@ -257,8 +206,6 @@ export const collections = {
   settings,
   facts,
   about,
-  doors,
-  kecamatan,
   projects,
   articles,
   gallery,

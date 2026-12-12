@@ -324,28 +324,6 @@ const structuredData = {
           }
         }
       }
-
-      if (window.location.pathname === '/' && 'IntersectionObserver' in window) {
-        const petaSec = document.getElementById('peta');
-        const homeNav = document.querySelector<HTMLAnchorElement>('[data-nav-home]');
-        const mapNav = document.querySelector<HTMLAnchorElement>('[data-nav-map]');
-        if (petaSec && homeNav && mapNav) {
-          const navObserver = new IntersectionObserver(
-            (entries) => {
-              const inMap = entries.some((entry) => entry.isIntersecting);
-              if (inMap) {
-                homeNav.removeAttribute('aria-current');
-                mapNav.setAttribute('aria-current', 'page');
-              } else {
-                mapNav.removeAttribute('aria-current');
-                homeNav.setAttribute('aria-current', 'page');
-              }
-            },
-            { threshold: 0.25 }
-          );
-          navObserver.observe(petaSec);
-        }
-      }
     </script>
   </body>
 </html>

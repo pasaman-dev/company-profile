@@ -5,7 +5,6 @@ excerpt: "Direktori layanan publik, wisata, kabar, dan peta 12 kecamatan Kabupat
 project_type: "web_app"
 status: "building"
 featured: true
-demo_url: "https://pasamandev.com"
 repo_url: "https://github.com/pasaman-dev/company-profile"
 features:
   - "Direktori 5 pintu layanan utama: Pemerintahan, Kesehatan, Wisata, Kabar, dan Data"
@@ -18,8 +17,8 @@ tech_stack:
   - name: "Sveltia CMS"
   - name: "Cloudflare Workers"
 ---
-**Pintu Pasaman** adalah portal terbuka yang kami rawat di Pasamandev agar warga, perantau, dan pendatang bisa menemukan informasi penting seputar Kabupaten Pasaman dalam satu halaman.
+**Pintu Pasaman** adalah portal terbuka yang kami kembangkan di Pasamandev sebagai aplikasi terpisah agar warga, perantau, dan pendatang bisa menemukan informasi penting seputar Kabupaten Pasaman dalam satu tempat.
 
 ## Mengapa dibangun
 
-Tautan layanan publik, lokasi wisata, berita, dan data resmi daerah biasanya tersebar di banyak situs berbeda. Di Pintu Pasaman, kami merangkum tautan resmi dan sorotan lokasi per kecamatan agar ringan dibuka dari ponsel dan mudah diperbarui oleh anggota komunitas.
+Tautan layanan publik, lokasi wisata, berita, dan data resmi daerah biasanya tersebar di banyak situs berbeda. Pintu Pasaman merangkum tautan resmi dan sorotan lokasi per kecamatan sebagai project terpisah agar ringan dibuka dari ponsel dan mudah diperbarui oleh anggota komunitas.

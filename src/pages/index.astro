@@ -1,13 +1,13 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import DoorIcon from '../components/DoorIcon.astro';
-import { COUNTY_OUTLINE_PATH, KECAMATAN_GEOMETRY, TOPO_PATH } from '../data/pasaman-map';
+import { TOPO_PATH } from '../data/topo';
 import {
   ARTICLE_CATEGORY_LABELS,
   EVENT_FORMAT_LABELS,
   EVENT_STATUS_LABELS,
   PROJECT_STATUS_LABELS,
+  PROJECT_TYPE_LABELS,
   formatDateId,
 } from '../data/labels';
 
@@ -17,72 +17,39 @@ const settings = settingsEntry!.data;
 const factsEntry = await getEntry('facts', 'facts');
 const facts = factsEntry!.data;
 
-const doorEntries = (await getCollection('doors')).sort((a, b) => a.data.order - b.data.order);
-const kecEntries = (await getCollection('kecamatan')).sort((a, b) => a.data.order - b.data.order);
+const aboutEntry = await getEntry('about', 'about');
+const about = aboutEntry!.data;
+
 const allProjects = (await getCollection('projects')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
-const featuredProjects = allProjects.filter((p) => p.data.featured).slice(0, 4);
-const allArticles = (await getCollection('articles')).sort(
-  (a, b) => b.data.date.getTime() - a.data.date.getTime()
-);
-const latestArticles = allArticles.slice(0, 3);
-const allGallery = (await getCollection('gallery')).sort(
-  (a, b) => b.data.date.getTime() - a.data.date.getTime()
-);
+const featuredList = allProjects.filter((p) => p.data.featured);
+const featuredProjects = (featuredList.length > 0 ? featuredList : allProjects).slice(0, 4);
+const leadProject = featuredProjects[0];
+const otherProjects = featuredProjects.slice(1, 4);
+
 const allEvents = (await getCollection('events')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
 const nextEvent = allEvents
   .filter((e) => e.data.status === 'upcoming' || e.data.status === 'open')
   .sort((a, b) => a.data.date.getTime() - b.data.date.getTime())[0];
+const recentEvents = allEvents.slice(0, 2);
 
-const kecById = new Map(kecEntries.map((k) => [k.data.id, k.data]));
+const allGallery = (await getCollection('gallery')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const featuredGallery = allGallery.filter((g) => g.data.featured);
+const homeGallery = (featuredGallery.length > 0 ? featuredGallery : allGallery).slice(0, 4);
 
-interface HereItem {
-  t: string;
-  kind: string;
-  cat: 'layanan' | 'wisata';
-  dot: string;
-}
+const allArticles = (await getCollection('articles')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const latestArticles = allArticles.slice(0, 3);
 
-const hereMap: Record<string, HereItem[]> = {};
-for (const door of doorEntries) {
-  const d = door.data;
-  for (const it of d.items) {
-    if (!it.kecamatan) continue;
-    const cat = d.id === 'wisata' ? 'wisata' : 'layanan';
-    const dot = cat === 'wisata' ? 'var(--orange)' : 'var(--teal)';
-    (hereMap[it.kecamatan] = hereMap[it.kecamatan] || []).push({
-      t: it.title,
-      kind: d.title,
-      cat,
-      dot,
-    });
-  }
-}
-
-const initialDoor = doorEntries[0].data;
-const initialKecId = 'bonjol';
-const initialKec = kecById.get(initialKecId) ?? kecEntries[0].data;
-const initialGeo = KECAMATAN_GEOMETRY.find((g) => g.id === initialKec.id) ?? KECAMATAN_GEOMETRY[0];
-const initialPinCount = (hereMap[initialGeo.id] || []).length;
-const initialPinH = initialPinCount ? 70 + initialPinCount * 46 : 0;
-const initialSelZ = initialPinH ? initialPinH + 80 : 60;
-
-const formatCoord = (lat: number, lon: number) => {
-  const fmt = (v: number) => Math.abs(v).toFixed(3).replace('.', ',') + '°';
-  return `${fmt(lat)} ${lat >= 0 ? 'LU' : 'LS'}, ${fmt(lon)} BT`;
-};
-
-const initialHere =
-  hereMap[initialKec.id] ||
-  initialKec.spots.map((s) => ({ t: s, kind: 'Sorotan', cat: 'wisata' as const, dot: 'var(--orange)' }));
-
-const isExternal = (url: string) => url.startsWith('http');
+const isExternal = (url: string | null | undefined) => Boolean(url && url.startsWith('http'));
 const isSet = (url: string | null | undefined) => Boolean(url && url.trim() && url !== '#');
 const hasJoinUrl = isSet(settings.join_url);
-const hasSuggestUrl = isSet(settings.suggest_url);
 const activeSocials = settings.socials.filter((soc) => isSet(soc.url));
 
 const aboutRows = [
@@ -100,46 +67,11 @@ const aboutRows = [
   },
   {
     title: 'Membangun untuk nagari',
-    text: 'Direktori layanan, peta 12 kecamatan, dan ringkasan data Pasaman yang bisa dipakai siapa saja. Kami juga mengerjakan website untuk mitra lokal.',
+    text: 'Portal informasi, peta digital, ringkasan data Pasaman, hingga website untuk mitra dan kegiatan lokal.',
     href: '/project/',
     label: 'Project',
   },
 ];
-
-const clientPayload = {
-  doors: doorEntries.map((d) => d.data),
-  kecamatan: kecEntries.map((k) => k.data),
-  projects: allProjects.map((p) => ({
-    id: p.id,
-    title: p.data.title,
-    excerpt: p.data.excerpt,
-    tech: (p.data.tech_stack ?? []).map((t) => t.name),
-  })),
-  articles: allArticles.map((a) => ({
-    id: a.id,
-    title: a.data.title,
-    excerpt: a.data.excerpt,
-    category: ARTICLE_CATEGORY_LABELS[a.data.category] ?? a.data.category,
-    author: a.data.author_name,
-  })),
-  gallery: allGallery.map((g) => ({
-    title: g.data.title,
-    caption: g.data.caption ?? '',
-  })),
-  events: allEvents.map((ev) => ({
-    id: ev.id,
-    title: ev.data.title,
-    excerpt: ev.data.excerpt,
-    location: ev.data.location,
-  })),
-  mapGeo: KECAMATAN_GEOMETRY.map((g) => ({
-    id: g.id,
-    path: g.path,
-    pinX: g.pinX,
-    pinY: g.pinY,
-  })),
-  suggestUrl: settings.suggest_url,
-};
 ---
 
 <BaseLayout>
@@ -185,20 +117,21 @@ const clientPayload = {
         ) : (
           <a href="#komunitas" class="btn btn-primary">Tentang Pasamandev</a>
         )}
-        <a href="#butuh" class="btn btn-secondary">Cari info Pasaman</a>
+        <a href="#karya" class="btn btn-secondary">Lihat karya komunitas</a>
       </div>
     </div>
   </section>
 
-  <section id="komunitas" class="sec about" style="background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)">
+  <section
+    id="komunitas"
+    class="sec about"
+    style="background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)"
+  >
     <div class="wrap cgrid">
       <div data-reveal>
         <h2 class="h2">{settings.about_heading}</h2>
         <p class="lead" style="margin-top: 16px">{settings.about_description}</p>
-        <a
-          href="/tentang/"
-          style="display: inline-block; margin-top: 18px; font-size: 15px; font-weight: 700; color: var(--teal); text-decoration: none"
-        >
+        <a href="/tentang/" class="inline-action-link" style="margin-top: 14px">
           Kenali Pasamandev & cara kontribusi
         </a>
       </div>
@@ -219,477 +152,234 @@ const clientPayload = {
     </div>
   </section>
 
-  <section id="butuh" class="sec">
+  <section id="karya" class="sec">
     <div class="wrap">
-      <h2 class="h2">{settings.doors_heading}</h2>
-      <p class="lead">{settings.doors_lead}</p>
-
-      <div class="dir-search">
-        <form class="search" role="search" data-search-form>
-          <svg
-            aria-hidden="true"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            style="flex: none; color: var(--soft)"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-3.5-3.5" />
-          </svg>
-          <label for="q" class="sr-only">
-            Cari di Pintu Pasaman
-          </label>
-          <input
-            id="q"
-            type="search"
-            autocomplete="off"
-            placeholder={settings.search_placeholder}
-            data-search-input
-          />
-          <button type="submit" class="btn btn-primary btn-compact" style="flex: none">
-            Cari
-          </button>
-        </form>
-
-        <div class="results" role="region" aria-live="polite" aria-label="Hasil pencarian" data-search-results hidden></div>
-      </div>
-
-      <div class="dir-shell" data-reveal>
-        <div class="dir-tabs" role="tablist" aria-label="Kategori informasi Pasaman">
-          {
-            doorEntries.map((entry) => {
-              const d = entry.data;
-              const active = d.id === initialDoor.id;
-              return (
-                <button
-                  type="button"
-                  id={`tab-${d.id}`}
-                  role="tab"
-                  class="dir-tab"
-                  data-sheen
-                  data-door-btn={d.id}
-                  aria-selected={active ? 'true' : 'false'}
-                  aria-controls="panel"
-                  tabindex={active ? 0 : -1}
-                >
-                  <span class="dir-tab-icon">
-                    <DoorIcon icon={d.icon} />
-                  </span>
-                  <span class="dir-tab-body">
-                    <span class="dir-tab-title">{d.title}</span>
-                    <span class="dir-tab-line">{d.line}</span>
-                  </span>
-                  <span class="dir-tab-count">{d.items.length}</span>
-                </button>
-              );
-            })
-          }
+      <div class="sec-head" data-reveal>
+        <div>
+          <h2 class="h2">{settings.projects_heading}</h2>
+          <p class="lead">{settings.projects_lead}</p>
         </div>
-
-        <div
-          id="panel"
-          class="panel"
-          role="tabpanel"
-          aria-labelledby={`tab-${initialDoor.id}`}
-          data-door-panel
-        >
-          <div class="panel-head">
-            <div style="max-width: 52ch">
-              <h3
-                style="margin: 0; font-size: clamp(24px, 3vw, 30px); line-height: 1.15; font-weight: 800; letter-spacing: -0.025em"
-                data-panel-title
-              >
-                {initialDoor.title}
-              </h3>
-              <p style="margin: 8px 0 0; font-size: 16px; color: var(--soft)" data-panel-intro>
-                {initialDoor.intro}
-              </p>
-            </div>
-            <span class="panel-badge" data-panel-count>{initialDoor.items.length} informasi</span>
-          </div>
-
-          <div class="items" data-panel-items>
-            {
-              initialDoor.items.map((it) => {
-                const kecName = it.kecamatan ? kecById.get(it.kecamatan)?.name ?? it.kecamatan : '';
-                return (
-                  <div class="item">
-                    <span style="font-size: 18px; font-weight: 700; letter-spacing: -0.01em">{it.title}</span>
-                    <span style="font-size: 15px; color: var(--soft)">{it.description}</span>
-                    <span class="acts">
-                      {it.tel && (
-                        <a class="act act-call" href={`tel:${it.tel}`}>
-                          Telepon {it.tel}
-                        </a>
-                      )}
-                      {it.url && (
-                        <a class="act" href={it.url} target="_blank" rel="noopener noreferrer">
-                          Buka {it.domain || it.url}
-                          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M7 17L17 7M8 7h9v9" />
-                          </svg>
-                        </a>
-                      )}
-                      {it.kecamatan && (
-                        <a class="act" href="#peta" data-jump-kec={it.kecamatan}>
-                          Lihat di peta: {kecName}
-                        </a>
-                      )}
-                    </span>
-                  </div>
-                );
-              })
-            }
-          </div>
-
-          <div class="items-swipe-bar" data-door-swipe-bar hidden={initialDoor.items.length <= 1}>
-            <span class="swipe-counter" data-door-swipe-counter>1 / {initialDoor.items.length}</span>
-            <div style="display: flex; gap: 8px">
-              <button type="button" class="act swipe-nav-btn" data-door-prev aria-label="Item sebelumnya">
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M15 18l-6-6 6-6" />
-                </svg>
-              </button>
-              <button type="button" class="act swipe-nav-btn" data-door-next aria-label="Item berikutnya">
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M9 18l6-6-6-6" />
-                </svg>
-              </button>
-            </div>
-          </div>
+        <div class="sec-head-links">
+          <a href="/project/" class="sec-head-link">Semua project</a>
         </div>
       </div>
+
+      {
+        leadProject ? (
+          <div class="home-projects-grid" data-reveal>
+            <a class="project-lead-card" href={`/project/${leadProject.id}/`} data-sheen>
+              <div class="badge-row">
+                <span class="badge">
+                  {PROJECT_TYPE_LABELS[leadProject.data.project_type] ?? leadProject.data.project_type}
+                </span>
+                <span class="badge badge-orange">
+                  {PROJECT_STATUS_LABELS[leadProject.data.status] ?? leadProject.data.status}
+                </span>
+              </div>
+              <h3 class="project-lead-title">{leadProject.data.title}</h3>
+              <p class="project-lead-excerpt">{leadProject.data.excerpt}</p>
+
+              {leadProject.data.features && leadProject.data.features.length > 0 && (
+                <ul class="feature-list project-lead-features">
+                  {leadProject.data.features.slice(0, 3).map((feat) => (
+                    <li>{feat}</li>
+                  ))}
+                </ul>
+              )}
+
+              {leadProject.data.tech_stack && leadProject.data.tech_stack.length > 0 && (
+                <div class="tag-row">
+                  {leadProject.data.tech_stack.map((tech) => (
+                    <span class="tag">{tech.name}</span>
+                  ))}
+                </div>
+              )}
+
+              <span class="project-lead-cta">Baca detail project</span>
+            </a>
+
+            <div class="home-project-side">
+              <div class="home-project-list">
+                {otherProjects.map((project) => (
+                  <a class="home-project-row" href={`/project/${project.id}/`}>
+                    <div class="home-project-row-top">
+                      <span class="home-project-row-title">{project.data.title}</span>
+                      <span class="badge badge-neutral">
+                        {PROJECT_STATUS_LABELS[project.data.status] ?? project.data.status}
+                      </span>
+                    </div>
+                    <span class="home-project-row-desc">{project.data.excerpt}</span>
+                  </a>
+                ))}
+              </div>
+
+              <a href="/project/" class="inline-action-link" style="margin-top: 10px">
+                Lihat seluruh {allProjects.length} project
+              </a>
+            </div>
+          </div>
+        ) : (
+          <div class="empty-state" style="margin-top: 24px">
+            <p style="margin: 0">Belum ada project komunitas yang ditampilkan.</p>
+          </div>
+        )
+      }
     </div>
   </section>
 
   <section
-    id="peta"
+    id="kegiatan"
     class="sec"
     style="background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)"
   >
     <div class="wrap">
-      <h2 class="h2">{settings.map_heading}</h2>
-      <p class="lead">{settings.map_lead}</p>
-
-      <div class="mapgrid" data-reveal style="margin-top: 28px">
+      <div class="sec-head" data-reveal>
         <div>
-          <div class="layers" data-pill-group="layers" role="group" aria-label="Lapisan peta">
-            <button type="button" class="layer" data-layer-btn="semua" aria-pressed="true">Semua</button>
-            <button type="button" class="layer" data-layer-btn="layanan" aria-pressed="false">Layanan</button>
-            <button type="button" class="layer" data-layer-btn="wisata" aria-pressed="false">Wisata</button>
-          </div>
-
-          <div class="m3d" data-m3d style="margin-top: 14px">
-            <div
-              class="scene"
-              data-map-scene
-              style="transform: translate(-50%, -50%) scale(var(--s)) rotateX(0deg) rotateZ(0deg)"
-            >
-              <svg class="slab" aria-hidden="true" viewBox="0 0 560 907" style="transform: translateZ(-34px)">
-                <path d={COUNTY_OUTLINE_PATH} style="fill: var(--slab-shadow); filter: blur(10px)" />
-              </svg>
-              {
-                [-24, -20].map((z) => (
-                  <svg class="slab" aria-hidden="true" viewBox="0 0 560 907" style={`transform: translateZ(${z}px)`}>
-                    <path d={COUNTY_OUTLINE_PATH} style="fill: var(--slab-base)" />
-                  </svg>
-                ))
-              }
-              {
-                [-16, -12.8, -9.6, -6.4, -3.2].map((z) => (
-                  <svg class="slab" aria-hidden="true" viewBox="0 0 560 907" style={`transform: translateZ(${z}px)`}>
-                    <path d={COUNTY_OUTLINE_PATH} style="fill: var(--slab-side)" />
-                  </svg>
-                ))
-              }
-
-              <svg
-                class="slab"
-                viewBox="0 0 560 907"
-                role="img"
-                aria-label="Peta 3D Kabupaten Pasaman: 12 kecamatan dan garis khatulistiwa di Bonjol"
-              >
-                {
-                  KECAMATAN_GEOMETRY.map((geo) => {
-                    const selected = geo.id === initialKec.id;
-                    return (
-                      <path
-                        d={geo.path}
-                        data-map-kec={geo.id}
-                        tabindex="0"
-                        role="button"
-                        aria-label={`Pilih Kecamatan ${geo.name}`}
-                        style={`cursor: pointer; fill: ${selected ? 'var(--teal-soft)' : 'var(--mist)'}; stroke: var(--map-edge); stroke-width: 1.6; stroke-linejoin: round`}
-                      />
-                    );
-                  })
-                }
-                <line
-                  x1="-20"
-                  x2="590"
-                  y1="796.0"
-                  y2="796.0"
-                  style="stroke: var(--orange); stroke-width: 2.5; stroke-dasharray: 10 7; pointer-events: none"
-                />
-                {
-                  KECAMATAN_GEOMETRY.map((geo) => (
-                    <text
-                      class="lbl3d"
-                      x={geo.labelX}
-                      y={geo.labelY}
-                      text-anchor="middle"
-                      font-size="15"
-                      font-weight="700"
-                      style="fill: var(--ink); opacity: 0.55; pointer-events: none"
-                    >
-                      {geo.shortLabel}
-                    </text>
-                  ))
-                }
-              </svg>
-
-              {
-                [4, 8, 12, 16].map((z) => (
-                  <svg
-                    class="slab"
-                    aria-hidden="true"
-                    viewBox="0 0 560 907"
-                    style={`transform: translateZ(${z}px); pointer-events: none`}
-                  >
-                    <path data-lift-path d={initialGeo.path} style="fill: var(--lift-side)" />
-                  </svg>
-                ))
-              }
-              <svg
-                class="slab"
-                aria-hidden="true"
-                viewBox="0 0 560 907"
-                style="transform: translateZ(20px); pointer-events: none"
-              >
-                <path
-                  data-lift-path
-                  d={initialGeo.path}
-                  style="fill: var(--teal); stroke: #FFFFFF; stroke-width: 1.6; stroke-linejoin: round"
-                />
-              </svg>
-
-              <div class="eqwall" aria-hidden="true" data-eqwall style="top: 750.0px; opacity: 0">
-                <span>0° khatulistiwa</span>
-              </div>
-
-              {
-                KECAMATAN_GEOMETRY.map((geo) => {
-                  const list = hereMap[geo.id] || [];
-                  const count = list.length;
-                  const h = count ? 70 + count * 46 : 0;
-                  const top = geo.pinY - h;
-                  const z = h + 8;
-                  return (
-                    <>
-                      <div
-                        aria-hidden="true"
-                        class="disc"
-                        data-pin-disc={geo.id}
-                        style={`left: ${geo.pinX}px; top: ${geo.pinY}px; background: rgba(22, 36, 30, 0.28); opacity: ${count ? 1 : 0}`}
-                      />
-                      <div
-                        aria-hidden="true"
-                        class="beam"
-                        data-pin-beam={geo.id}
-                        style={`left: ${geo.pinX}px; top: ${top}px; height: ${h}px; background: linear-gradient(to top, rgba(22, 36, 30, 0.95), rgba(22, 36, 30, 0.55) 60%, rgba(22, 36, 30, 0)); opacity: 0; transform: rotateZ(0deg) rotateX(-90deg)`}
-                      />
-                      <button
-                        type="button"
-                        class="bb bb-pin"
-                        data-map-pin={geo.id}
-                        aria-label={`${geo.name}: ${count} informasi`}
-                        style={`opacity: ${count ? 1 : 0}; pointer-events: ${count ? 'auto' : 'none'}; background: #16241E; transform: translate3d(${geo.pinX}px, ${geo.pinY}px, ${z}px) rotateZ(0deg) rotateX(0deg) translate(-50%, -100%)`}
-                      >
-                        {count}
-                      </button>
-                    </>
-                  );
-                })
-              }
-
-              <div
-                class="bb bb-sel"
-                aria-hidden="true"
-                data-sel-bb
-                style={`transform: translate3d(${initialGeo.pinX}px, ${initialGeo.pinY}px, ${initialSelZ}px) rotateZ(0deg) rotateX(0deg) translate(-50%, -100%)`}
-              >
-                {initialKec.name}
-              </div>
-            </div>
-
-            <div class="map-hover-tip" data-map-hover-tip aria-hidden="true"></div>
-
-            <div class="ctl-row">
-              <span class="hint">Geser untuk memutar</span>
-              <span style="display: flex; gap: 6px">
-                <button type="button" class="ctl" data-rot-l aria-label="Putar peta ke kiri">
-                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 12a9 9 0 1 0 3-6.7" />
-                    <path d="M3 4v5h5" />
-                  </svg>
-                </button>
-                <button type="button" class="ctl" data-rot-r aria-label="Putar peta ke kanan">
-                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 12a9 9 0 1 1-3-6.7" />
-                    <path d="M21 4v5h-5" />
-                  </svg>
-                </button>
-                <button type="button" class="ctl ctl-wide" data-toggle-view aria-pressed="false">
-                  Tampak atas
-                </button>
-              </span>
-            </div>
-          </div>
+          <h2 class="h2">Kegiatan & dokumentasi</h2>
+          <p class="lead">
+            Pertemuan tatap muka, ngoding bareng, sharing session, dan workshop komunitas di Kabupaten Pasaman.
+          </p>
         </div>
-
-        <div style="display: flex; flex-direction: column; gap: 18px">
-          <div class="kecrow" role="group" aria-label="Pilih kecamatan">
-            {
-              kecEntries.map((entry) => {
-                const k = entry.data;
-                const active = k.id === initialKec.id;
-                return (
-                  <button
-                    type="button"
-                    class="kec"
-                    data-kec-btn={k.id}
-                    aria-pressed={active ? 'true' : 'false'}
-                  >
-                    {k.name}
-                  </button>
-                );
-              })
-            }
-          </div>
-
-          <div class="map-sheet-bar">
-            <div class="map-sheet-bar-meta">
-              <span style="font-size: 12px; font-weight: 600; color: var(--soft)">Kecamatan dipilih</span>
-              <span style="font-size: 18px; font-weight: 800; letter-spacing: -0.02em" data-kec-bar-name>
-                {initialKec.name}
-              </span>
-              <span style="font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums" data-kec-bar-meta>
-                {initialHere.length} info · {formatCoord(initialKec.lat, initialKec.lon)}
-              </span>
-            </div>
-            <button type="button" class="btn btn-primary btn-compact" style="flex: none" data-open-kec-sheet>
-              Lihat detail
-            </button>
-          </div>
-
-          <div class="sheet map-sheet-desktop" data-kec-sheet aria-live="polite">
-            <p style="margin: 0; font-size: 14px; font-weight: 600; color: var(--soft)">Kecamatan</p>
-            <h3
-              style="margin: 2px 0 0; font-size: 32px; line-height: 1.1; font-weight: 800; letter-spacing: -0.025em"
-              data-kec-name
-            >
-              {initialKec.name}
-            </h3>
-            <p
-              style="margin: 6px 0 0; font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums"
-              data-kec-coord
-            >
-              {formatCoord(initialKec.lat, initialKec.lon)}
-              {initialKec.center ? `, pusat di ${initialKec.center}` : ''}
-            </p>
-            <p style="margin: 14px 0 0; font-size: 16px" data-kec-desc>{initialKec.desc}</p>
-
-            <div data-kec-here-wrap hidden={initialHere.length === 0}>
-              <p style="margin: 18px 0 0; font-size: 14px; font-weight: 700">Di kecamatan ini</p>
-              <ul style="margin: 6px 0 0; padding: 0; list-style: none" data-kec-here>
-                {
-                  initialHere.map((h) => (
-                    <li style="display: flex; align-items: baseline; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line)">
-                      <span aria-hidden="true" style={`width: 10px; height: 10px; flex: none; border-radius: 999px; background: ${h.dot}`} />
-                      <span style="flex: 1">
-                        <span style="display: block; font-size: 16px; font-weight: 700">{h.t}</span>
-                        <span style="display: block; font-size: 13px; color: var(--soft)">{h.kind}</span>
-                      </span>
-                    </li>
-                  ))
-                }
-              </ul>
-            </div>
-
-            {hasSuggestUrl && (
-              <a
-                href={settings.suggest_url}
-                target={isExternal(settings.suggest_url) ? '_blank' : undefined}
-                rel={isExternal(settings.suggest_url) ? 'noopener noreferrer' : undefined}
-                data-kec-suggest
-                style="display: inline-block; margin-top: 16px; padding: 10px 0; font-size: 15px; font-weight: 700; color: var(--teal)"
-              >
-                Tahu tempat lain di {initialKec.name}? Usulkan
-              </a>
-            )}
-          </div>
+        <div class="sec-head-links">
+          <a href="/kegiatan/" class="sec-head-link">Semua kegiatan</a>
+          <a href="/galeri/" class="sec-head-link">Galeri foto</a>
         </div>
       </div>
+
+      <div class="home-events-block" data-reveal>
+        {
+          nextEvent ? (
+            <a class="event-spotlight" href={`/kegiatan/${nextEvent.id}/`} data-sheen style="background: var(--padi)">
+              <div class="badge-row">
+                <span class="badge">{EVENT_STATUS_LABELS[nextEvent.data.status] ?? nextEvent.data.status}</span>
+                <span class="badge badge-orange">
+                  {EVENT_FORMAT_LABELS[nextEvent.data.format] ?? nextEvent.data.format}
+                </span>
+              </div>
+              <h3 style="margin: 0; font-size: clamp(20px, 2.5vw, 24px); line-height: 1.25; font-weight: 800">
+                {nextEvent.data.title}
+              </h3>
+              <div class="event-meta-list">
+                <span>{formatDateId(nextEvent.data.date)}</span>
+                {nextEvent.data.time && <span>{nextEvent.data.time}</span>}
+                <span>{nextEvent.data.location}</span>
+              </div>
+              <p style="margin: 0; font-size: 15px; color: var(--soft)">{nextEvent.data.excerpt}</p>
+            </a>
+          ) : recentEvents.length > 0 ? (
+            <>
+              <div class="home-events-row">
+                {recentEvents.map((ev) => (
+                  <a class="event-spotlight" href={`/kegiatan/${ev.id}/`} data-sheen style="background: var(--padi)">
+                    <div class="badge-row">
+                      <span class="badge badge-neutral">
+                        {EVENT_STATUS_LABELS[ev.data.status] ?? ev.data.status}
+                      </span>
+                      <span class="badge badge-orange">
+                        {EVENT_FORMAT_LABELS[ev.data.format] ?? ev.data.format}
+                      </span>
+                      <span style="font-size: 13px; color: var(--soft)">{formatDateId(ev.data.date)}</span>
+                    </div>
+                    <h3 style="margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800">
+                      {ev.data.title}
+                    </h3>
+                    <p style="margin: 0; font-size: 15px; color: var(--soft)">{ev.data.excerpt}</p>
+                    <span style="margin-top: auto; padding-top: 4px; font-size: 13px; font-weight: 600; color: var(--soft)">
+                      {ev.data.location}{ev.data.time ? ` · ${ev.data.time}` : ''}
+                    </span>
+                  </a>
+                ))}
+              </div>
+              <p class="home-events-note">
+                Jadwal pertemuan berikutnya akan diumumkan di halaman Kegiatan dan kanal komunitas.
+              </p>
+            </>
+          ) : (
+            <div class="empty-state">
+              <p style="margin: 0">Belum ada jadwal atau arsip kegiatan yang dicatat.</p>
+            </div>
+          )
+        }
+      </div>
+
+      {
+        homeGallery.length > 0 ? (
+          <div class="home-gallery-strip" data-reveal style="--reveal-delay: 80ms">
+            {homeGallery.map((item) => (
+              <a class="home-gallery-card" href="/galeri/" data-sheen>
+                <div class="gallery-thumb">
+                  <img
+                    src={item.data.image}
+                    alt={item.data.title}
+                    width="640"
+                    height="440"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div class="home-gallery-meta">
+                  <span class="home-gallery-date">{formatDateId(item.data.date)}</span>
+                  <span class="home-gallery-title">{item.data.title}</span>
+                  {item.data.caption && <span class="home-gallery-caption">{item.data.caption}</span>}
+                </div>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <div class="empty-state" style="margin-top: 24px">
+            <p style="margin: 0">Belum ada dokumentasi foto di galeri komunitas.</p>
+          </div>
+        )
+      }
     </div>
   </section>
 
-  <dialog id="kec-sheet-dialog" class="bottom-sheet" closedby="any" aria-labelledby="kec-sheet-title">
-    <div class="sheet-handle" aria-hidden="true"></div>
-    <div class="bottom-sheet-head">
-      <div>
-        <p style="margin: 0; font-size: 13px; font-weight: 600; color: var(--soft)">Kecamatan</p>
-        <h3 id="kec-sheet-title" style="margin: 2px 0 0; font-size: 24px; line-height: 1.15; font-weight: 800" data-bs-name>
-          {initialKec.name}
-        </h3>
-      </div>
-      <button type="button" class="act" data-bs-close aria-label="Tutup detail kecamatan">Tutup</button>
-    </div>
-    <div class="bottom-sheet-body">
-      <p
-        style="margin: 0; font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums"
-        data-bs-coord
-      >
-        {formatCoord(initialKec.lat, initialKec.lon)}
-        {initialKec.center ? `, pusat di ${initialKec.center}` : ''}
-      </p>
-      <p style="margin: 12px 0 0; font-size: 16px" data-bs-desc>{initialKec.desc}</p>
-
-      <div data-bs-here-wrap hidden={initialHere.length === 0}>
-        <p style="margin: 18px 0 0; font-size: 14px; font-weight: 700">Di kecamatan ini</p>
-        <ul style="margin: 6px 0 0; padding: 0; list-style: none" data-bs-here>
-          {
-            initialHere.map((h) => (
-              <li style="display: flex; align-items: baseline; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line)">
-                <span aria-hidden="true" style={`width: 10px; height: 10px; flex: none; border-radius: 999px; background: ${h.dot}`} />
-                <span style="flex: 1">
-                  <span style="display: block; font-size: 16px; font-weight: 700">{h.t}</span>
-                  <span style="display: block; font-size: 13px; color: var(--soft)">{h.kind}</span>
-                </span>
-              </li>
-            ))
-          }
-        </ul>
+  <section id="artikel" class="sec">
+    <div class="wrap">
+      <div class="sec-head" data-reveal>
+        <div>
+          <h2 class="h2">Tulisan terbaru</h2>
+          <p class="lead">
+            Catatan belajar pemrograman, karier IT, dan perkembangan teknologi yang ditulis dari Pasaman.
+          </p>
+        </div>
+        <div class="sec-head-links">
+          <a href="/artikel/" class="sec-head-link">Semua artikel</a>
+        </div>
       </div>
 
-      {hasSuggestUrl && (
-        <a
-          href={settings.suggest_url}
-          target={isExternal(settings.suggest_url) ? '_blank' : undefined}
-          rel={isExternal(settings.suggest_url) ? 'noopener noreferrer' : undefined}
-          data-bs-suggest
-          style="display: inline-block; margin-top: 16px; padding: 10px 0; font-size: 15px; font-weight: 700; color: var(--teal)"
-        >
-          Tahu tempat lain di {initialKec.name}? Usulkan
-        </a>
-      )}
+      {
+        latestArticles.length > 0 ? (
+          <div class="home-articles-grid" data-reveal>
+            {latestArticles.map((article) => (
+              <a class="home-article-item" href={`/artikel/${article.id}/`}>
+                <div class="home-article-meta">
+                  <span class="home-article-cat">
+                    {ARTICLE_CATEGORY_LABELS[article.data.category] ?? article.data.category}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{formatDateId(article.data.date)}</span>
+                </div>
+                <h3 class="home-article-title">{article.data.title}</h3>
+                <p class="home-article-excerpt">{article.data.excerpt}</p>
+                <span class="home-article-author">Oleh {article.data.author_name}</span>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <div class="empty-state" style="margin-top: 24px">
+            <p style="margin: 0">Belum ada artikel yang diterbitkan.</p>
+          </div>
+        )
+      }
     </div>
-  </dialog>
+  </section>
 
-  <section id="kenali" class="sec">
+  <section
+    id="kenali"
+    class="sec"
+    style="background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)"
+  >
     <div class="wrap">
       <h2 class="h2">{facts.heading}</h2>
       <p class="lead">{facts.lead}</p>
@@ -740,17 +430,13 @@ const clientPayload = {
               Lihat kegiatan & agenda
             </a>
           )}
-          {hasSuggestUrl && (
-            <a
-              href={settings.suggest_url}
-              class="btn"
-              target={isExternal(settings.suggest_url) ? '_blank' : undefined}
-              rel={isExternal(settings.suggest_url) ? 'noopener noreferrer' : undefined}
-              style="border: 1px solid rgba(238, 241, 228, 0.4)"
-            >
-              Usulkan informasi
-            </a>
-          )}
+          <a
+            href="/tentang/"
+            class="btn"
+            style="border: 1px solid rgba(238, 241, 228, 0.4)"
+          >
+            Tentang & cara kontribusi
+          </a>
         </div>
         {/* TODO: isi join_url di CMS (/admin > Pengaturan Situs) agar tombol Gabung komunitas tampil. */}
         {!hasJoinUrl && (
@@ -762,90 +448,38 @@ const clientPayload = {
 
       <div data-reveal style="--reveal-delay: 80ms">
         <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px">
-          <h3 style="margin: 0; font-size: 15px; font-weight: 700">{settings.projects_heading}</h3>
-          <a href="/project/" style="font-size: 14px; font-weight: 600; color: #F2A06D; text-decoration: none">
-            Semua project
-          </a>
+          <h3 style="margin: 0; font-size: 15px; font-weight: 700">Cara ikut terlibat</h3>
+          <a href="/tentang/" class="band-inline-link">Selengkapnya</a>
         </div>
 
         <div class="projects">
           {
-            featuredProjects.length > 0 ? (
-              featuredProjects.map((project) => (
-                <a class="proj" href={`/project/${project.id}/`}>
+            about.contribute_paths.map((item) => {
+              const rawUrl = item.action_url?.trim() || '';
+              const href = rawUrl && rawUrl !== '#' ? rawUrl : '/tentang/';
+              const ext = isExternal(href);
+              return (
+                <a
+                  class="proj"
+                  href={href}
+                  target={ext ? '_blank' : undefined}
+                  rel={ext ? 'noopener noreferrer' : undefined}
+                >
                   <span>
                     <span class="proj-title" style="display: block; font-size: 18px; font-weight: 700">
-                      {project.data.title}
+                      {item.title}
                     </span>
                     <span style="display: block; font-size: 15px; color: #B7C2BB">
-                      {project.data.excerpt}
+                      {item.description}
                     </span>
                   </span>
                   <span style="font-size: 14px; font-weight: 700; color: #F2A06D">
-                    {PROJECT_STATUS_LABELS[project.data.status] ?? project.data.status}
+                    {item.role}
                   </span>
                 </a>
-              ))
-            ) : (
-              <p style="margin: 12px 0 0; font-size: 15px; color: #B7C2BB">
-                Belum ada project unggulan yang ditampilkan.
-              </p>
-            )
+              );
+            })
           }
-        </div>
-
-        {nextEvent && (
-          <div style="margin-top: 28px">
-            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px">
-              <h3 style="margin: 0; font-size: 15px; font-weight: 700">Agenda terdekat</h3>
-              <a href="/kegiatan/" style="font-size: 14px; font-weight: 600; color: #F2A06D; text-decoration: none">
-                Semua kegiatan
-              </a>
-            </div>
-            <a class="event-spotlight" href={`/kegiatan/${nextEvent.id}/`}>
-              <span style="font-size: 13px; font-weight: 700; color: #F2A06D">
-                {EVENT_STATUS_LABELS[nextEvent.data.status] ?? nextEvent.data.status} · {EVENT_FORMAT_LABELS[nextEvent.data.format] ?? nextEvent.data.format}
-              </span>
-              <span style="font-size: 18px; font-weight: 800; line-height: 1.25">{nextEvent.data.title}</span>
-              <span style="font-size: 14px; color: #C9D2CC">
-                {formatDateId(nextEvent.data.date)}
-                {nextEvent.data.time ? ` · ${nextEvent.data.time}` : ''} · {nextEvent.data.location}
-              </span>
-            </a>
-          </div>
-        )}
-
-        {latestArticles.length > 0 && (
-          <div style="margin-top: 28px">
-            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px">
-              <h3 style="margin: 0; font-size: 15px; font-weight: 700">Artikel terbaru</h3>
-              <a href="/artikel/" style="font-size: 14px; font-weight: 600; color: #F2A06D; text-decoration: none">
-                Semua artikel
-              </a>
-            </div>
-            <div class="editorial-list">
-              {
-                latestArticles.map((article) => (
-                  <a class="editorial-row" href={`/artikel/${article.id}/`}>
-                    <span class="editorial-row-title">{article.data.title}</span>
-                    <span class="editorial-row-meta">
-                      <span style="color: #F2A06D; font-weight: 600">
-                        {ARTICLE_CATEGORY_LABELS[article.data.category] ?? article.data.category}
-                      </span>
-                      <span>·</span>
-                      <span>{formatDateId(article.data.date)}</span>
-                    </span>
-                  </a>
-                ))
-              }
-            </div>
-          </div>
-        )}
-
-        <div style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; font-weight: 600">
-          <a href="/kegiatan/" style="color: #C9D2CC; text-decoration: none">Semua kegiatan</a>
-          <a href="/galeri/" style="color: #C9D2CC; text-decoration: none">Galeri kegiatan</a>
-          <a href="/tentang/" style="color: #C9D2CC; text-decoration: none">Tentang & kontribusi</a>
         </div>
 
         {activeSocials.length > 0 && (
@@ -869,967 +503,34 @@ const clientPayload = {
     </div>
   </section>
 
-  <script type="application/json" id="pintu-data" set:html={JSON.stringify(clientPayload)} />
-
   <script>
-    interface DoorItem {
-      title: string;
-      description: string;
-      url?: string;
-      domain?: string;
-      tel?: string;
-      kecamatan?: string;
-    }
-    interface Door {
-      id: string;
-      title: string;
-      intro: string;
-      items: DoorItem[];
-    }
-    interface Kecamatan {
-      id: string;
-      key: string;
-      name: string;
-      lat: number;
-      lon: number;
-      center: string;
-      desc: string;
-      spots: string[];
-    }
-    interface HereEntry {
-      t: string;
-      kind: string;
-      cat: 'layanan' | 'wisata';
-      dot: string;
-    }
-    interface SearchProject {
-      id: string;
-      title: string;
-      excerpt: string;
-      tech: string[];
-    }
-    interface SearchArticle {
-      id: string;
-      title: string;
-      excerpt: string;
-      category: string;
-      author: string;
-    }
-    interface SearchGallery {
-      title: string;
-      caption: string;
-    }
-    interface SearchEvent {
-      id: string;
-      title: string;
-      excerpt: string;
-      location: string;
-    }
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-    const dataEl = document.getElementById('pintu-data');
-    if (dataEl?.textContent) {
-      const payload = JSON.parse(dataEl.textContent) as {
-        doors: Door[];
-        kecamatan: Kecamatan[];
-        projects: SearchProject[];
-        articles: SearchArticle[];
-        gallery: SearchGallery[];
-        events: SearchEvent[];
-        mapGeo: { id: string; path: string; pinX: number; pinY: number }[];
-        suggestUrl: string;
+    const heroEl = document.getElementById('beranda');
+    if (heroEl && isFinePointer && !prefersReducedMotion) {
+      let heroRaf = 0;
+      let nextHx = 0;
+      let nextHy = 0;
+      const applyHeroParallax = () => {
+        heroRaf = 0;
+        heroEl.style.setProperty('--hx', nextHx.toFixed(3));
+        heroEl.style.setProperty('--hy', nextHy.toFixed(3));
       };
-
-      const kecNameMap: Record<string, string> = {};
-      const kecObjMap: Record<string, Kecamatan> = {};
-      const geoMap: Record<string, { id: string; path: string; pinX: number; pinY: number }> = {};
-      for (const k of payload.kecamatan) {
-        kecNameMap[k.id] = k.name;
-        kecObjMap[k.id] = k;
-      }
-      for (const g of payload.mapGeo) {
-        geoMap[g.id] = g;
-      }
-
-      const here: Record<string, HereEntry[]> = {};
-      for (const d of payload.doors) {
-        for (const it of d.items) {
-          if (!it.kecamatan) continue;
-          const cat: 'layanan' | 'wisata' = d.id === 'wisata' ? 'wisata' : 'layanan';
-          (here[it.kecamatan] = here[it.kecamatan] || []).push({
-            t: it.title,
-            kind: d.title,
-            cat,
-            dot: cat === 'wisata' ? 'var(--orange)' : 'var(--teal)',
-          });
-        }
-      }
-
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-      const heroEl = document.getElementById('beranda');
-      if (heroEl && isFinePointer && !prefersReducedMotion) {
-        let heroRaf = 0;
-        let nextHx = 0;
-        let nextHy = 0;
-        const applyHeroParallax = () => {
-          heroRaf = 0;
-          heroEl.style.setProperty('--hx', nextHx.toFixed(3));
-          heroEl.style.setProperty('--hy', nextHy.toFixed(3));
-        };
-        heroEl.addEventListener(
-          'pointermove',
-          (e) => {
-            const rect = heroEl.getBoundingClientRect();
-            nextHx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
-            nextHy = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
-            if (!heroRaf) heroRaf = requestAnimationFrame(applyHeroParallax);
-          },
-          { passive: true }
-        );
-        heroEl.addEventListener('pointerleave', () => {
-          nextHx = 0;
-          nextHy = 0;
+      heroEl.addEventListener(
+        'pointermove',
+        (e) => {
+          const rect = heroEl.getBoundingClientRect();
+          nextHx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width - 0.5) * 2));
+          nextHy = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height - 0.5) * 2));
           if (!heroRaf) heroRaf = requestAnimationFrame(applyHeroParallax);
-        });
-      }
-
-      let activeLayer: 'semua' | 'layanan' | 'wisata' = 'semua';
-      let activeKecId = 'bonjol';
-      let rx = 0;
-      let rz = 0;
-      let moved = false;
-      const pinHeights: Record<string, number> = {};
-
-      const doorBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-door-btn]'));
-      const panelEl = document.querySelector<HTMLElement>('[data-door-panel]');
-      const panelCountEl = document.querySelector<HTMLElement>('[data-panel-count]');
-      const panelTitleEl = document.querySelector<HTMLElement>('[data-panel-title]');
-      const panelIntroEl = document.querySelector<HTMLElement>('[data-panel-intro]');
-      const panelItemsEl = document.querySelector<HTMLElement>('[data-panel-items]');
-      const doorSwipeBar = document.querySelector<HTMLElement>('[data-door-swipe-bar]');
-      const doorSwipeCounter = document.querySelector<HTMLElement>('[data-door-swipe-counter]');
-      const doorPrevBtn = document.querySelector<HTMLButtonElement>('[data-door-prev]');
-      const doorNextBtn = document.querySelector<HTMLButtonElement>('[data-door-next]');
-
-      const updateSwipeCounter = () => {
-        if (!panelItemsEl || !doorSwipeCounter) return;
-        const cards = panelItemsEl.querySelectorAll<HTMLElement>('.item');
-        const total = cards.length;
-        if (!total) return;
-        const firstW = cards[0]?.offsetWidth || 1;
-        const step = firstW + 12;
-        const idx = Math.min(total - 1, Math.max(0, Math.round(panelItemsEl.scrollLeft / step)));
-        doorSwipeCounter.textContent = `${idx + 1} / ${total}`;
-      };
-
-      panelItemsEl?.addEventListener('scroll', updateSwipeCounter, { passive: true });
-      doorPrevBtn?.addEventListener('click', () => {
-        if (!panelItemsEl) return;
-        const firstCard = panelItemsEl.querySelector<HTMLElement>('.item');
-        const step = (firstCard?.offsetWidth || 280) + 12;
-        panelItemsEl.scrollBy({ left: -step, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-      });
-      doorNextBtn?.addEventListener('click', () => {
-        if (!panelItemsEl) return;
-        const firstCard = panelItemsEl.querySelector<HTMLElement>('.item');
-        const step = (firstCard?.offsetWidth || 280) + 12;
-        panelItemsEl.scrollBy({ left: step, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-      });
-
-      const createExternalIcon = () => {
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('aria-hidden', 'true');
-        svg.setAttribute('width', '14');
-        svg.setAttribute('height', '14');
-        svg.setAttribute('viewBox', '0 0 24 24');
-        svg.setAttribute('fill', 'none');
-        svg.setAttribute('stroke', 'currentColor');
-        svg.setAttribute('stroke-width', '2');
-        svg.setAttribute('stroke-linecap', 'round');
-        svg.setAttribute('stroke-linejoin', 'round');
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', 'M7 17L17 7M8 7h9v9');
-        svg.appendChild(path);
-        return svg;
-      };
-
-      const renderDoor = (doorId: string, focusTab = false) => {
-        const door = payload.doors.find((d) => d.id === doorId) || payload.doors[0];
-        if (!door || !panelEl || !panelCountEl || !panelTitleEl || !panelIntroEl || !panelItemsEl) return;
-
-        for (const btn of doorBtns) {
-          const isCurrent = btn.dataset.doorBtn === door.id;
-          btn.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
-          btn.tabIndex = isCurrent ? 0 : -1;
-          if (isCurrent && btn.parentElement && btn.parentElement.scrollWidth > btn.parentElement.clientWidth) {
-            btn.scrollIntoView({
-              behavior: prefersReducedMotion ? 'auto' : 'smooth',
-              block: 'nearest',
-              inline: 'center',
-            });
-          }
-          if (isCurrent && focusTab) btn.focus();
-        }
-
-        panelEl.setAttribute('aria-labelledby', `tab-${door.id}`);
-        panelEl.classList.remove('is-swapping');
-        void panelEl.offsetWidth;
-        panelEl.classList.add('is-swapping');
-
-        panelCountEl.textContent = `${door.items.length} informasi`;
-        panelTitleEl.textContent = door.title;
-        panelIntroEl.textContent = door.intro;
-
-        const fragment = document.createDocumentFragment();
-        for (const it of door.items) {
-          const itemDiv = document.createElement('div');
-          itemDiv.className = 'item';
-
-          const titleSpan = document.createElement('span');
-          titleSpan.style.cssText = 'font-size: 18px; font-weight: 700; letter-spacing: -0.01em';
-          titleSpan.textContent = it.title;
-          itemDiv.appendChild(titleSpan);
-
-          const descSpan = document.createElement('span');
-          descSpan.style.cssText = 'font-size: 15px; color: var(--soft)';
-          descSpan.textContent = it.description;
-          itemDiv.appendChild(descSpan);
-
-          const actsSpan = document.createElement('span');
-          actsSpan.className = 'acts';
-
-          if (it.tel) {
-            const telLink = document.createElement('a');
-            telLink.className = 'act act-call';
-            telLink.href = `tel:${it.tel}`;
-            telLink.textContent = `Telepon ${it.tel}`;
-            actsSpan.appendChild(telLink);
-          }
-
-          if (it.url) {
-            const extLink = document.createElement('a');
-            extLink.className = 'act';
-            extLink.href = it.url;
-            extLink.target = '_blank';
-            extLink.rel = 'noopener noreferrer';
-            extLink.textContent = `Buka ${it.domain || it.url}`;
-            extLink.appendChild(createExternalIcon());
-            actsSpan.appendChild(extLink);
-          }
-
-          if (it.kecamatan) {
-            const kecLink = document.createElement('a');
-            kecLink.className = 'act';
-            kecLink.href = '#peta';
-            kecLink.textContent = `Lihat di peta: ${kecNameMap[it.kecamatan] || it.kecamatan}`;
-            const targetKec = it.kecamatan;
-            kecLink.addEventListener('click', () => selectKec(targetKec));
-            actsSpan.appendChild(kecLink);
-          }
-
-          itemDiv.appendChild(actsSpan);
-          fragment.appendChild(itemDiv);
-        }
-
-        panelItemsEl.replaceChildren(fragment);
-        panelItemsEl.scrollLeft = 0;
-        if (doorSwipeBar) doorSwipeBar.hidden = door.items.length <= 1;
-        updateSwipeCounter();
-      };
-
-      doorBtns.forEach((btn, idx) => {
-        btn.addEventListener('click', () => {
-          if (btn.dataset.doorBtn) renderDoor(btn.dataset.doorBtn);
-        });
-        btn.addEventListener('keydown', (e) => {
-          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-            e.preventDefault();
-            const next = doorBtns[(idx + 1) % doorBtns.length];
-            if (next?.dataset.doorBtn) renderDoor(next.dataset.doorBtn, true);
-          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-            e.preventDefault();
-            const prev = doorBtns[(idx - 1 + doorBtns.length) % doorBtns.length];
-            if (prev?.dataset.doorBtn) renderDoor(prev.dataset.doorBtn, true);
-          }
-        });
-      });
-
-      document.querySelectorAll<HTMLElement>('[data-jump-kec]').forEach((el) => {
-        el.addEventListener('click', () => {
-          if (el.dataset.jumpKec) selectKec(el.dataset.jumpKec);
-        });
-      });
-
-      const m3dEl = document.querySelector<HTMLElement>('[data-m3d]');
-      const sceneEl = document.querySelector<HTMLElement>('[data-map-scene]');
-      const eqWallEl = document.querySelector<HTMLElement>('[data-eqwall]');
-      const selBbEl = document.querySelector<HTMLElement>('[data-sel-bb]');
-      const liftPaths = document.querySelectorAll<SVGPathElement>('[data-lift-path]');
-      const mapPaths = document.querySelectorAll<SVGPathElement>('[data-map-kec]');
-      const kecBtns = document.querySelectorAll<HTMLButtonElement>('[data-kec-btn]');
-      const layerBtns = document.querySelectorAll<HTMLButtonElement>('[data-layer-btn]');
-      const pinBeams = document.querySelectorAll<HTMLElement>('[data-pin-beam]');
-      const mapPins = document.querySelectorAll<HTMLButtonElement>('[data-map-pin]');
-      const rotLBtn = document.querySelector<HTMLButtonElement>('[data-rot-l]');
-      const rotRBtn = document.querySelector<HTMLButtonElement>('[data-rot-r]');
-      const toggleViewBtn = document.querySelector<HTMLButtonElement>('[data-toggle-view]');
-
-      const kecSheetEl = document.querySelector<HTMLElement>('[data-kec-sheet]');
-      const kecNameEl = document.querySelector<HTMLElement>('[data-kec-name]');
-      const kecCoordEl = document.querySelector<HTMLElement>('[data-kec-coord]');
-      const kecDescEl = document.querySelector<HTMLElement>('[data-kec-desc]');
-      const kecHereWrap = document.querySelector<HTMLElement>('[data-kec-here-wrap]');
-      const kecHereList = document.querySelector<HTMLUListElement>('[data-kec-here]');
-      const kecSuggestEl = document.querySelector<HTMLAnchorElement>('[data-kec-suggest]');
-
-      const kecBarNameEl = document.querySelector<HTMLElement>('[data-kec-bar-name]');
-      const kecBarMetaEl = document.querySelector<HTMLElement>('[data-kec-bar-meta]');
-      const openKecSheetBtn = document.querySelector<HTMLButtonElement>('[data-open-kec-sheet]');
-
-      const bsDialog = document.getElementById('kec-sheet-dialog') as HTMLDialogElement | null;
-      const bsCloseBtn = bsDialog?.querySelector<HTMLButtonElement>('[data-bs-close]');
-      const bsNameEl = bsDialog?.querySelector<HTMLElement>('[data-bs-name]');
-      const bsCoordEl = bsDialog?.querySelector<HTMLElement>('[data-bs-coord]');
-      const bsDescEl = bsDialog?.querySelector<HTMLElement>('[data-bs-desc]');
-      const bsHereWrap = bsDialog?.querySelector<HTMLElement>('[data-bs-here-wrap]');
-      const bsHereList = bsDialog?.querySelector<HTMLUListElement>('[data-bs-here]');
-      const bsSuggestEl = bsDialog?.querySelector<HTMLAnchorElement>('[data-bs-suggest]');
-      const mapHoverTip = document.querySelector<HTMLElement>('[data-map-hover-tip]');
-
-      const fmtCoord = (v: number) => Math.abs(v).toFixed(3).replace('.', ',') + '°';
-
-      const updateSelectedBillboard = () => {
-        if (!selBbEl) return;
-        const g = geoMap[activeKecId];
-        const k = kecObjMap[activeKecId];
-        if (!g || !k) return;
-        const h = pinHeights[activeKecId] || 0;
-        const selZ = h ? h + 80 : 60;
-        selBbEl.textContent = k.name;
-        selBbEl.style.transform = `translate3d(${g.pinX}px, ${g.pinY}px, ${selZ}px) rotateZ(${-rz}deg) rotateX(${-rx}deg) translate(-50%, -100%)`;
-      };
-
-      const updateCamera = () => {
-        if (sceneEl) {
-          sceneEl.style.transform = `translate(-50%, -50%) scale(var(--s)) rotateX(${rx}deg) rotateZ(${rz}deg)`;
-        }
-        const isFlat = rx < 8;
-        if (eqWallEl) {
-          eqWallEl.style.opacity = isFlat ? '0' : '1';
-        }
-        for (const beam of pinBeams) {
-          const id = beam.dataset.pinBeam;
-          const hasH = id ? (pinHeights[id] || 0) > 0 : false;
-          beam.style.opacity = !isFlat && hasH ? '1' : '0';
-          beam.style.transform = `rotateZ(${-rz}deg) rotateX(-90deg)`;
-        }
-        for (const pinBtn of mapPins) {
-          const id = pinBtn.dataset.mapPin;
-          if (!id) continue;
-          const g = geoMap[id];
-          if (!g) continue;
-          const h = pinHeights[id] || 0;
-          const z = h + 8;
-          pinBtn.style.transform = `translate3d(${g.pinX}px, ${g.pinY}px, ${z}px) rotateZ(${-rz}deg) rotateX(${-rx}deg) translate(-50%, -100%)`;
-        }
-        updateSelectedBillboard();
-        if (toggleViewBtn) {
-          const is3d = rx > 10;
-          toggleViewBtn.textContent = is3d ? 'Tampak atas' : 'Tampak 3D';
-          toggleViewBtn.setAttribute('aria-pressed', is3d ? 'false' : 'true');
-        }
-      };
-
-      const renderPins = () => {
-        const rgb =
-          activeLayer === 'wisata'
-            ? '236,122,50'
-            : activeLayer === 'layanan'
-              ? '31,111,92'
-              : '22,36,30';
-        const bg =
-          activeLayer === 'wisata'
-            ? '#B9551A'
-            : activeLayer === 'layanan'
-              ? '#1F6F5C'
-              : '#16241E';
-        const grad = `linear-gradient(to top, rgba(${rgb},.95), rgba(${rgb},.55) 60%, rgba(${rgb},0))`;
-        const glow = `rgba(${rgb},.28)`;
-
-        for (const pinBtn of mapPins) {
-          const id = pinBtn.dataset.mapPin;
-          if (!id) continue;
-          const g = geoMap[id];
-          const kName = kecNameMap[id] || id;
-          const all = here[id] || [];
-          const list = activeLayer === 'semua' ? all : all.filter((h) => h.cat === activeLayer);
-          const count = list.length;
-          const h = count ? 70 + count * 46 : 0;
-          pinHeights[id] = h;
-
-          pinBtn.textContent = String(count);
-          pinBtn.setAttribute('aria-label', `${kName}: ${count} informasi`);
-          pinBtn.style.opacity = count ? '1' : '0';
-          pinBtn.style.pointerEvents = count ? 'auto' : 'none';
-          pinBtn.style.background = bg;
-
-          const disc = document.querySelector<HTMLElement>(`[data-pin-disc="${id}"]`);
-          if (disc) {
-            disc.style.background = glow;
-            disc.style.opacity = count ? '1' : '0';
-          }
-
-          const beam = document.querySelector<HTMLElement>(`[data-pin-beam="${id}"]`);
-          if (beam && g) {
-            beam.style.top = `${g.pinY - h}px`;
-            beam.style.height = `${h}px`;
-            beam.style.background = grad;
-          }
-        }
-        updateCamera();
-      };
-
-      const selectKec = (kecId: string) => {
-        const k = kecObjMap[kecId];
-        const g = geoMap[kecId];
-        if (!k || !g) return;
-        activeKecId = k.id;
-
-        for (const p of mapPaths) {
-          p.style.fill = p.dataset.mapKec === k.id ? 'var(--teal-soft)' : 'var(--mist)';
-        }
-        for (const lp of liftPaths) {
-          lp.setAttribute('d', g.path);
-        }
-        for (const btn of kecBtns) {
-          const isCurrent = btn.dataset.kecBtn === k.id;
-          btn.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
-          if (isCurrent && btn.parentElement && btn.parentElement.scrollWidth > btn.parentElement.clientWidth) {
-            btn.scrollIntoView({
-              behavior: prefersReducedMotion ? 'auto' : 'smooth',
-              block: 'nearest',
-              inline: 'center',
-            });
-          }
-        }
-        updateSelectedBillboard();
-
-        if (kecSheetEl) {
-          kecSheetEl.classList.remove('is-swapping');
-          void kecSheetEl.offsetWidth;
-          kecSheetEl.classList.add('is-swapping');
-        }
-
-        if (kecNameEl) kecNameEl.textContent = k.name;
-        if (bsNameEl) bsNameEl.textContent = k.name;
-        if (kecBarNameEl) kecBarNameEl.textContent = k.name;
-        const coordLine = `${fmtCoord(k.lat)} ${k.lat >= 0 ? 'LU' : 'LS'}, ${fmtCoord(k.lon)} BT`;
-        const fullCoordText = k.center ? `${coordLine}, pusat di ${k.center}` : coordLine;
-        if (kecCoordEl) kecCoordEl.textContent = fullCoordText;
-        if (bsCoordEl) bsCoordEl.textContent = fullCoordText;
-        if (kecDescEl) kecDescEl.textContent = k.desc;
-        if (bsDescEl) bsDescEl.textContent = k.desc;
-        const suggestText = `Tahu tempat lain di ${k.name}? Usulkan`;
-        if (kecSuggestEl) kecSuggestEl.textContent = suggestText;
-        if (bsSuggestEl) bsSuggestEl.textContent = suggestText;
-
-        const allForKec = here[k.id] || [];
-        const spotEntries: HereEntry[] = (k.spots || []).map((spot) => ({
-          t: spot,
-          kind: 'Sorotan',
-          cat: 'wisata',
-          dot: 'var(--orange)',
-        }));
-
-        let hereSel: HereEntry[];
-        if (activeLayer === 'layanan') {
-          hereSel = allForKec.filter((h) => h.cat === 'layanan');
-        } else if (activeLayer === 'wisata') {
-          const w = allForKec.filter((h) => h.cat === 'wisata');
-          hereSel = w.length > 0 ? w : spotEntries;
-        } else {
-          hereSel = allForKec.length > 0 ? allForKec : spotEntries;
-        }
-
-        if (kecBarMetaEl) {
-          kecBarMetaEl.textContent = `${hereSel.length} info · ${fmtCoord(k.lat)} ${k.lat >= 0 ? 'LU' : 'LS'}`;
-        }
-
-        const buildHereFragment = () => {
-          const frag = document.createDocumentFragment();
-          if (hereSel.length === 0) {
-            const li = document.createElement('li');
-            li.style.cssText = 'padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft)';
-            const what =
-              activeLayer === 'layanan' ? 'layanan' : activeLayer === 'wisata' ? 'tempat wisata' : 'tempat atau layanan';
-            li.textContent = `Belum ada ${what} yang tercatat di kecamatan ini.`;
-            frag.appendChild(li);
-          }
-          for (const h of hereSel) {
-            const li = document.createElement('li');
-            li.style.cssText =
-              'display: flex; align-items: baseline; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line)';
-
-            const dot = document.createElement('span');
-            dot.setAttribute('aria-hidden', 'true');
-            dot.style.cssText = `width: 10px; height: 10px; flex: none; border-radius: 999px; background: ${h.dot}`;
-            li.appendChild(dot);
-
-            const content = document.createElement('span');
-            content.style.flex = '1';
-
-            const title = document.createElement('span');
-            title.style.cssText = 'display: block; font-size: 16px; font-weight: 700';
-            title.textContent = h.t;
-            content.appendChild(title);
-
-            const kind = document.createElement('span');
-            kind.style.cssText = 'display: block; font-size: 13px; color: var(--soft)';
-            kind.textContent = h.kind;
-            content.appendChild(kind);
-
-            li.appendChild(content);
-            frag.appendChild(li);
-          }
-          return frag;
-        };
-
-        if (kecHereWrap && kecHereList) {
-          kecHereWrap.hidden = false;
-          kecHereList.replaceChildren(buildHereFragment());
-        }
-        if (bsHereWrap && bsHereList) {
-          bsHereWrap.hidden = false;
-          bsHereList.replaceChildren(buildHereFragment());
-        }
-      };
-
-      const isMobileMapQuery = window.matchMedia('(max-width: 759px)');
-      let supportsDisplayTransition: boolean | undefined;
-
-      const canTransitionDisplay = (): boolean => {
-        if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
-        if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
-          return false;
-        }
-        const probe = document.createElement('div');
-        probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
-        document.body.appendChild(probe);
-        getComputedStyle(probe).display;
-        probe.style.display = 'none';
-        supportsDisplayTransition = getComputedStyle(probe).display === 'block';
-        probe.remove();
-        return supportsDisplayTransition;
-      };
-
-      const supportsTopLayerExit = (): boolean =>
-        Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
-
-      const openBottomSheet = () => {
-        if (!bsDialog || bsDialog.open) return;
-        bsDialog.removeAttribute('data-closing');
-        bsDialog.showModal();
-      };
-
-      const closeBottomSheet = async () => {
-        if (!bsDialog || !bsDialog.open) return;
-        if (!supportsTopLayerExit()) {
-          bsDialog.setAttribute('data-closing', '');
-          const animations = bsDialog.getAnimations({ subtree: true });
-          if (animations.length > 0) {
-            await Promise.race([
-              Promise.allSettled(animations.map((a) => a.finished)),
-              new Promise((r) => setTimeout(r, 600)),
-            ]);
-          }
-          if (!bsDialog.hasAttribute('data-closing')) return;
-          bsDialog.removeAttribute('data-closing');
-        }
-        bsDialog.close();
-      };
-
-      openKecSheetBtn?.addEventListener('click', openBottomSheet);
-      bsCloseBtn?.addEventListener('click', () => {
-        void closeBottomSheet();
-      });
-      bsDialog?.addEventListener('cancel', (e) => {
-        e.preventDefault();
-        void closeBottomSheet();
-      });
-      if (bsDialog && !('closedBy' in HTMLDialogElement.prototype)) {
-        const isOutside = (e: PointerEvent) => {
-          const r = bsDialog.getBoundingClientRect();
-          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-        };
-        let pressedOutside = false;
-        bsDialog.addEventListener('pointerdown', (e) => {
-          pressedOutside = isOutside(e);
-        });
-        bsDialog.addEventListener('pointerup', (e) => {
-          if (pressedOutside && isOutside(e)) void closeBottomSheet();
-        });
-      }
-
-      renderPins();
-      if (prefersReducedMotion) {
-        rx = 52;
-        rz = -16;
-        updateCamera();
-      } else if (m3dEl && 'IntersectionObserver' in window) {
-        const mapObserver = new IntersectionObserver(
-          (entries) => {
-            if (entries.some((entry) => entry.isIntersecting)) {
-              setTimeout(() => {
-                rx = 52;
-                rz = -16;
-                updateCamera();
-              }, 180);
-              mapObserver.disconnect();
-            }
-          },
-          { threshold: 0.25 }
-        );
-        mapObserver.observe(m3dEl);
-      } else {
-        rx = 52;
-        rz = -16;
-        updateCamera();
-      }
-
-      // Capture pointer only after drag threshold (>5px) so polygon/pin taps fire reliably.
-      let dragState: { x: number; y: number; rx: number; rz: number; pointerId: number; captured: boolean } | null = null;
-
-      m3dEl?.addEventListener('pointerdown', (e) => {
-        if ((e.target as HTMLElement | null)?.closest('.ctl-row')) return;
-        moved = false;
-        dragState = { x: e.clientX, y: e.clientY, rx, rz, pointerId: e.pointerId, captured: false };
-      });
-
-      m3dEl?.addEventListener('pointermove', (e) => {
-        if (!dragState) return;
-        const dx = e.clientX - dragState.x;
-        const dy = e.clientY - dragState.y;
-        if (!moved && Math.abs(dx) + Math.abs(dy) > 5) {
-          moved = true;
-          if (!dragState.captured) {
-            try {
-              m3dEl.setPointerCapture(dragState.pointerId);
-              dragState.captured = true;
-            } catch {}
-          }
-          m3dEl.classList.add('dragging');
-          sceneEl?.classList.add('live');
-          if (mapHoverTip) mapHoverTip.dataset.visible = 'false';
-        }
-        if (moved) {
-          rz = dragState.rz + dx * 0.35;
-          rx = Math.max(0, Math.min(66, dragState.rx - dy * 0.25));
-          updateCamera();
-        }
-      });
-
-      const endDrag = (e: PointerEvent) => {
-        if (!dragState) return;
-        if (dragState.captured) {
-          try {
-            m3dEl?.releasePointerCapture(e.pointerId);
-          } catch {}
-        }
-        dragState = null;
-        m3dEl?.classList.remove('dragging');
-        sceneEl?.classList.remove('live');
-      };
-
-      m3dEl?.addEventListener('pointerup', endDrag);
-      m3dEl?.addEventListener('pointercancel', endDrag);
-
-      rotLBtn?.addEventListener('click', () => {
-        rz -= 45;
-        updateCamera();
-      });
-
-      rotRBtn?.addEventListener('click', () => {
-        rz += 45;
-        updateCamera();
-      });
-
-      toggleViewBtn?.addEventListener('click', () => {
-        rx = rx > 10 ? 0 : 52;
-        updateCamera();
-      });
-
-      m3dEl?.addEventListener('pointerleave', () => {
-        if (mapHoverTip) mapHoverTip.dataset.visible = 'false';
-      });
-
-      const showMapHoverTip = (kecId: string, clientX: number, clientY: number) => {
-        if (!mapHoverTip || !m3dEl || dragState) return;
-        const rect = m3dEl.getBoundingClientRect();
-        const kName = kecNameMap[kecId] || kecId;
-        const all = here[kecId] || [];
-        const count =
-          activeLayer === 'semua' ? all.length : all.filter((h) => h.cat === activeLayer).length;
-        mapHoverTip.textContent = count > 0 ? `${kName} · ${count} info` : kName;
-        const tipW = mapHoverTip.offsetWidth || 120;
-        const x = Math.max(10, Math.min(rect.width - tipW - 10, clientX - rect.left + 12));
-        const y = Math.max(10, Math.min(rect.height - 44, clientY - rect.top - 38));
-        mapHoverTip.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-        mapHoverTip.dataset.visible = 'true';
-      };
-
-      for (const path of mapPaths) {
-        const id = path.dataset.mapKec;
-        if (!id) continue;
-        if (isFinePointer) {
-          path.addEventListener('pointermove', (e) => {
-            if (e.pointerType === 'mouse') showMapHoverTip(id, e.clientX, e.clientY);
-          });
-          path.addEventListener('pointerleave', () => {
-            if (mapHoverTip) mapHoverTip.dataset.visible = 'false';
-          });
-        }
-        path.addEventListener('click', () => {
-          if (moved) {
-            moved = false;
-            return;
-          }
-          selectKec(id);
-          if (isMobileMapQuery.matches) openBottomSheet();
-        });
-        path.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            selectKec(id);
-          }
-        });
-      }
-
-      for (const pinBtn of mapPins) {
-        const id = pinBtn.dataset.mapPin;
-        if (id) {
-          pinBtn.addEventListener('click', () => {
-            if (moved) {
-              moved = false;
-              return;
-            }
-            selectKec(id);
-            if (isMobileMapQuery.matches) openBottomSheet();
-          });
-        }
-      }
-
-      for (const btn of kecBtns) {
-        const id = btn.dataset.kecBtn;
-        if (id) {
-          btn.addEventListener('click', () => selectKec(id));
-        }
-      }
-
-      for (const btn of layerBtns) {
-        btn.addEventListener('click', () => {
-          const val = btn.dataset.layerBtn;
-          if (val !== 'semua' && val !== 'layanan' && val !== 'wisata') return;
-          activeLayer = val;
-          for (const b of layerBtns) {
-            b.setAttribute('aria-pressed', b.dataset.layerBtn === val ? 'true' : 'false');
-          }
-          renderPins();
-          selectKec(activeKecId);
-        });
-      }
-
-      const searchForm = document.querySelector<HTMLFormElement>('[data-search-form]');
-      const searchInput = document.querySelector<HTMLInputElement>('[data-search-input]');
-      const searchResults = document.querySelector<HTMLElement>('[data-search-results]');
-
-      const renderSearch = (raw: string) => {
-        if (!searchResults) return;
-        const ql = raw.trim().toLowerCase();
-        if (!ql) {
-          searchResults.hidden = true;
-          searchResults.replaceChildren();
-          return;
-        }
-
-        const matches: {
-          door: string;
-          t: string;
-          d: string;
-          href: string;
-          ext: boolean;
-          kec?: string;
-          doorId?: string;
-        }[] = [];
-
-        for (const d of payload.doors) {
-          for (const it of d.items) {
-            const kName = it.kecamatan ? kecNameMap[it.kecamatan] || '' : '';
-            const hay = `${it.title} ${it.description} ${d.title} ${kName}`.toLowerCase();
-            if (hay.includes(ql)) {
-              const ext = Boolean(it.url);
-              const href = it.url || (it.tel ? `tel:${it.tel}` : it.kecamatan ? '#peta' : '#butuh');
-              matches.push({
-                door: d.title,
-                t: it.title,
-                d: it.description,
-                href,
-                ext,
-                kec: ext ? undefined : it.kecamatan || undefined,
-                doorId: !it.url && !it.tel && !it.kecamatan ? d.id : undefined,
-              });
-            }
-          }
-        }
-
-        for (const k of payload.kecamatan) {
-          const hay = `${k.name} ${k.desc} ${k.center} ${(k.spots || []).join(' ')}`.toLowerCase();
-          if (hay.includes(ql)) {
-            matches.push({
-              door: 'Kecamatan',
-              t: k.name,
-              d: k.desc,
-              href: '#peta',
-              ext: false,
-              kec: k.id,
-            });
-          }
-        }
-
-        for (const p of payload.projects || []) {
-          const hay = `${p.title} ${p.excerpt} ${p.tech.join(' ')}`.toLowerCase();
-          if (hay.includes(ql)) {
-            matches.push({
-              door: 'Project',
-              t: p.title,
-              d: p.excerpt,
-              href: `/project/${p.id}/`,
-              ext: false,
-            });
-          }
-        }
-
-        for (const a of payload.articles || []) {
-          const hay = `${a.title} ${a.excerpt} ${a.category} ${a.author}`.toLowerCase();
-          if (hay.includes(ql)) {
-            matches.push({
-              door: 'Artikel',
-              t: a.title,
-              d: a.excerpt,
-              href: `/artikel/${a.id}/`,
-              ext: false,
-            });
-          }
-        }
-
-        for (const g of payload.gallery || []) {
-          const hay = `${g.title} ${g.caption}`.toLowerCase();
-          if (hay.includes(ql)) {
-            matches.push({
-              door: 'Galeri',
-              t: g.title,
-              d: g.caption || 'Dokumentasi kegiatan komunitas',
-              href: '/galeri/',
-              ext: false,
-            });
-          }
-        }
-
-        for (const ev of payload.events || []) {
-          const hay = `${ev.title} ${ev.excerpt} ${ev.location}`.toLowerCase();
-          if (hay.includes(ql)) {
-            matches.push({
-              door: 'Kegiatan',
-              t: ev.title,
-              d: `${ev.location} · ${ev.excerpt}`,
-              href: `/kegiatan/${ev.id}/`,
-              ext: false,
-            });
-          }
-        }
-
-        const top = matches.slice(0, 8);
-        const frag = document.createDocumentFragment();
-
-        if (top.length === 0) {
-          const p = document.createElement('p');
-          p.style.cssText = 'margin: 0; padding: 16px 18px; font-size: 15px; color: var(--soft)';
-          p.append(`Tidak ada hasil untuk "${raw}". Coba kata kunci lain seperti "paspor" atau "bonjol"`);
-          if (payload.suggestUrl.startsWith('http')) {
-            p.append(', atau ');
-            const a = document.createElement('a');
-            a.href = payload.suggestUrl;
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-            a.style.fontWeight = '700';
-            a.textContent = 'usulkan informasinya';
-            p.appendChild(a);
-          }
-          p.append('.');
-          frag.appendChild(p);
-        } else {
-          for (const r of top) {
-            const a = document.createElement('a');
-            a.className = 'result';
-            a.href = r.href;
-            if (r.ext) {
-              a.target = '_blank';
-              a.rel = 'noopener noreferrer';
-            }
-            if (r.kec) {
-              const targetKec = r.kec;
-              a.addEventListener('click', () => {
-                selectKec(targetKec);
-                searchResults.hidden = true;
-              });
-            } else if (r.doorId) {
-              const targetDoor = r.doorId;
-              a.addEventListener('click', () => {
-                renderDoor(targetDoor);
-                searchResults.hidden = true;
-              });
-            }
-
-            const sDoor = document.createElement('span');
-            sDoor.style.cssText = 'display: block; font-size: 13px; font-weight: 600; color: var(--teal)';
-            sDoor.textContent = r.door;
-            a.appendChild(sDoor);
-
-            const sTitle = document.createElement('span');
-            sTitle.style.cssText = 'display: block; font-size: 16px; font-weight: 700';
-            sTitle.textContent = r.t;
-            a.appendChild(sTitle);
-
-            const sDesc = document.createElement('span');
-            sDesc.style.cssText = 'display: block; font-size: 14px; color: var(--soft)';
-            sDesc.textContent = r.d;
-            a.appendChild(sDesc);
-
-            frag.appendChild(a);
-          }
-        }
-
-        searchResults.replaceChildren(frag);
-        searchResults.hidden = false;
-      };
-
-      searchForm?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const val = searchInput?.value || '';
-        if (!val.trim()) {
-          searchInput?.focus();
-          return;
-        }
-        renderSearch(val);
-        searchResults?.querySelector<HTMLAnchorElement>('a.result')?.focus();
-      });
-
-      searchInput?.addEventListener('input', () => renderSearch(searchInput.value));
-      searchInput?.addEventListener('search', () => renderSearch(searchInput.value));
-      searchInput?.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && searchResults) {
-          searchResults.hidden = true;
-        }
+        },
+        { passive: true }
+      );
+      heroEl.addEventListener('pointerleave', () => {
+        nextHx = 0;
+        nextHy = 0;
+        if (!heroRaf) heroRaf = requestAnimationFrame(applyHeroParallax);
       });
     }
   </script>

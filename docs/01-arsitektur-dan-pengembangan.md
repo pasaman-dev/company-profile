@@ -23,20 +23,19 @@ landing_page/
 │   │   └── uploads/            # Folder upload gambar dari Sveltia CMS
 │   └── _headers                # Header keamanan & cache Cloudflare Pages
 ├── src/
-│   ├── components/             # Header, BottomNav, Footer, DoorIcon
+│   ├── components/             # Header, BottomNav, Footer
 │   ├── content/
-│   │   ├── site/               # settings.json (tautan CTA, sosmed) & facts.json
-│   │   ├── doors/              # 5 pintu direktori (Pemerintahan, Kesehatan, Wisata, Kabar, Data)
-│   │   ├── kecamatan/          # Data 12 kecamatan (koordinat, deskripsi, sorotan)
+│   │   ├── site/               # settings.json, about.json, facts.json
 │   │   ├── projects/           # Koleksi Markdown project komunitas
+│   │   ├── events/             # Koleksi Markdown kegiatan & agenda
 │   │   ├── articles/           # Koleksi Markdown artikel
 │   │   └── gallery/            # Koleksi Markdown foto galeri
 │   ├── data/
-│   │   ├── pasaman-map.ts      # Path SVG peta 12 kecamatan & kontur topografi
+│   │   ├── topo.ts             # Path SVG kontur topografi hero
 │   │   └── labels.ts           # Label status, tipe project, kategori, format tanggal
 │   ├── layouts/BaseLayout.astro
-│   ├── pages/                  # Beranda, /project, /artikel, /galeri, /admin, /404
-│   ├── styles/global.css       # Design system, container queries, light/dark mode
+│   ├── pages/                  # Beranda, /project, /kegiatan, /artikel, /galeri, /tentang, /admin, /404
+│   ├── styles/global.css       # Design system, responsive layout, light/dark mode
 │   └── content.config.ts       # Skema Zod Astro Content Collections
 ├── astro.config.mjs
 ├── wrangler.toml

@@ -11,15 +11,10 @@
   "hero_door_right": "/images/brand/door-right.png",
   "og_image": "/images/brand/logo.png",
   "about_heading": "Yang kami kerjakan",
-  "about_description": "Kami bertemu rutin untuk belajar teknologi bersama. Hasilnya kami bagikan lewat tulisan dan kami pakai untuk mendorong literasi digital warga, salah satunya lewat direktori dan peta Pasaman di halaman ini.",
-  "search_placeholder": "Coba: paspor, rumah sakit, air panas",
-  "doors_heading": "Butuh apa hari ini?",
-  "doors_lead": "Pintu Pasaman adalah direktori yang kami susun dari situs resmi dan media lokal. Cari langsung, atau pilih salah satu pintu.",
-  "map_heading": "Peta 12 kecamatan",
-  "map_lead": "Pilih kecamatan untuk melihat layanan dan tempat yang sudah tercatat. Tinggi pilar menunjukkan jumlah info, dan dinding oranye menandai garis khatulistiwa (0°).",
-  "projects_heading": "Yang sedang kami bangun",
+  "about_description": "Kami bertemu rutin untuk belajar teknologi bersama, berbagi catatan lewat tulisan, dan mengerjakan project digital terbuka untuk Kabupaten Pasaman.",
+  "projects_heading": "Karya komunitas",
+  "projects_lead": "Project digital yang kami bangun bersama anggota komunitas, termasuk Pintu Pasaman dan Peta Pasaman yang dikembangkan sebagai aplikasi terpisah.",
   "join_url": "https://www.instagram.com/pasamandev",
-  "suggest_url": "https://www.instagram.com/pasamandev",
   "community_heading": "Tidak perlu jago dulu untuk ikut.",
   "community_description": "Komunitas digital anak nagari Pasaman. Baru mulai belajar ngoding, merintis karier IT, atau perantau yang ingin ikut berkarya untuk kampung halaman, kamu tidak perlu menunggu mahir untuk bergabung.",
   "socials": [
@@ -42,7 +37,7 @@
   ],
   "projects_page_title": "Project Pasamandev",
   "projects_page_lead": "Website, peta, dan data yang kami kerjakan untuk warga Pasaman dan mitra lokal.",
-  "projects_page_description": "Project Pasamandev: direktori layanan Pintu Pasaman, peta 12 kecamatan, ringkasan data Pasaman, dan website untuk mitra lokal.",
+  "projects_page_description": "Daftar project komunitas Pasamandev: portal informasi, peta digital, ringkasan data Pasaman, dan website untuk mitra lokal.",
   "articles_page_title": "Artikel & Catatan",
   "articles_page_lead": "Catatan belajar, perkembangan teknologi, dan pengalaman membangun karya digital dari Pasaman.",
   "articles_page_description": "Artikel komunitas Pasamandev tentang belajar coding, karier IT, dan perkembangan teknologi, ditulis dari Pasaman, Sumatera Barat.",
@@ -53,5 +48,5 @@
   "events_page_lead": "Jadwal pertemuan rutin, workshop, sesi berbagi, dan arsip kegiatan komunitas Pasamandev.",
   "events_page_description": "Agenda pertemuan, workshop, ngoding bareng, dan arsip kegiatan komunitas digital Pasamandev di Kabupaten Pasaman.",
   "footer_location": "Pasamandev, Pasaman, Sumatera Barat.",
-  "footer_disclaimer": "Informasi dirangkum komunitas. Untuk keputusan penting, cek situs resminya."
+  "footer_disclaimer": "Dikelola bersama oleh komunitas digital anak nagari Pasaman."
 }
