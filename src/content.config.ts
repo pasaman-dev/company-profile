@@ -30,7 +30,7 @@ const settings = defineCollection({
     ),
     projects_heading: withFallback('Karya komunitas'),
     projects_lead: withFallback(
-      'Project digital yang dibangun dan dirawat bersama anggota komunitas, termasuk portal informasi dan peta Pasaman yang dikembangkan terpisah.'
+      'Project digital yang dibangun dan dirawat bersama anggota komunitas, mulai dari website komunitas, peta digital, ringkasan data Pasaman, hingga website mitra lokal.'
     ),
     join_url: withFallback('#'),
     community_heading: z.string(),
