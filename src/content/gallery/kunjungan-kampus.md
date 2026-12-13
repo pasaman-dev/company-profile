@@ -1,5 +1,5 @@
 ---
-title: Kunjungan Kampus
+title: Kunjungan Sekolah
 date: 2026-06-14
 image: /images/gallery/kunjungan-kampus.svg
 caption: Kolaborasi dengan kampus di Pasaman
