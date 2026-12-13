@@ -1,27 +1,27 @@
 {
   "heading": "Kenali Pasaman",
-  "lead": "Lima fakta dasar sebelum berkunjung ke Pasaman.",
-  "source": "Sumber: BPS Kabupaten Pasaman, Wikipedia.",
+  "lead": "Lima fakta terverifikasi dari ekosistem Data Pasaman dan Peta Pasaman.",
+  "source": "Sumber: Disdukcapil (2025), Disdik (2026), BIG (2023) & Kepmendagri (2025) via Data Pasaman.",
   "items": [
     {
       "value": "0°",
-      "description": "Garis khatulistiwa melintasi Bonjol, tepat di Jalan Lintas Sumatera."
+      "description": "Garis khatulistiwa melintasi Kecamatan Bonjol dan Tigo Nagari, tepat di Jalan Lintas Sumatera."
     },
     {
-      "value": "12",
-      "description": "Kecamatan dan 62 nagari, membentang dari Simpang Alahan Mati sampai Rao Utara."
+      "value": "12 / 62",
+      "description": "Kecamatan dan nagari definitif (37 nagari induk poligon BIG dan 25 nagari pemekaran Kepmendagri 2025)."
     },
     {
-      "value": "3.947,63",
-      "description": "Luas wilayah dalam km², kabupaten paling utara di Sumatera Barat."
+      "value": "3.920,1 km²",
+      "description": "Luas wilayah terhitung dari geometri poligon resmi BIG 2023 di kabupaten paling utara Sumatera Barat."
     },
     {
-      "value": "±323 rb",
-      "description": "Perkiraan jumlah penduduk menurut estimasi pertengahan 2025."
+      "value": "317.415 jiwa",
+      "description": "Total penduduk terdaftar Disdukcapil tahun 2025 (tumbuh +1,14% dari 313.837 jiwa pada 2024)."
     },
     {
-      "value": "2 budaya",
-      "description": "Minangkabau dan Mandailing hidup berdampingan, terutama di wilayah Rao."
+      "value": "627 satuan",
+      "description": "Lembaga PAUD (335), SD (251), dan SMP (41) Dinas Pendidikan Pasaman 2026 yang terpetakan ke kode wilayah."
     }
   ]
 }
