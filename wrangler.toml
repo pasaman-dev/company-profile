@@ -7,3 +7,14 @@ directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "404-page"
 run_worker_first = ["/api/*"]
+
+[vars]
+API_KILL_SWITCH = "false"
+
+[[ratelimits]]
+name = "AUTH_RATE_LIMITER"
+namespace_id = "1311"
+
+[ratelimits.simple]
+limit = 20
+period = 60
