@@ -132,7 +132,10 @@ const aboutRows = [
         <h2 class="h2">{settings.about_heading}</h2>
         <p class="lead" style="margin-top: 16px">{settings.about_description}</p>
         <a href="/tentang/" class="inline-action-link" style="margin-top: 14px">
-          Kenali Pasamandev & cara kontribusi
+          <span>Kenali Pasamandev & cara kontribusi</span>
+          <svg class="link-arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
         </a>
       </div>
 
@@ -143,7 +146,12 @@ const aboutRows = [
               <a class="about-row" href={row.href}>
                 <span class="about-row-title">{row.title}</span>
                 <span class="about-row-text">{row.text}</span>
-                <span class="about-row-link">{row.label}</span>
+                <span class="about-row-link">
+                  <span>{row.label}</span>
+                  <svg class="link-arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </span>
               </a>
             </li>
           ))
@@ -160,7 +168,12 @@ const aboutRows = [
           <p class="lead">{settings.projects_lead}</p>
         </div>
         <div class="sec-head-links">
-          <a href="/project/" class="sec-head-link">Semua project</a>
+          <a href="/project/" class="sec-head-link">
+            <span>Semua project</span>
+            <svg class="link-arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
         </div>
       </div>
 
@@ -195,7 +208,12 @@ const aboutRows = [
                 </div>
               )}
 
-              <span class="project-lead-cta">Baca detail project</span>
+              <span class="project-lead-cta">
+                <span>Baca detail project</span>
+                <svg class="link-arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </span>
             </a>
 
             <div class="home-project-side">
@@ -214,7 +232,10 @@ const aboutRows = [
               </div>
 
               <a href="/project/" class="inline-action-link" style="margin-top: 10px">
-                Lihat seluruh {allProjects.length} project
+                <span>Lihat seluruh {allProjects.length} project</span>
+                <svg class="link-arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
               </a>
             </div>
           </div>
@@ -241,8 +262,18 @@ const aboutRows = [
           </p>
         </div>
         <div class="sec-head-links">
-          <a href="/kegiatan/" class="sec-head-link">Semua kegiatan</a>
-          <a href="/galeri/" class="sec-head-link">Galeri foto</a>
+          <a href="/kegiatan/" class="sec-head-link">
+            <span>Semua kegiatan</span>
+            <svg class="link-arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+          <a href="/galeri/" class="sec-head-link">
+            <span>Galeri foto</span>
+            <svg class="link-arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
         </div>
       </div>
 
@@ -304,7 +335,7 @@ const aboutRows = [
 
       {
         homeGallery.length > 0 ? (
-          <div class="home-gallery-strip" data-reveal style="--reveal-delay: 80ms">
+          <div class="home-gallery-strip" data-count={Math.min(homeGallery.length, 4)} data-reveal style="--reveal-delay: 80ms">
             {homeGallery.map((item) => (
               <a class="home-gallery-card" href="/galeri/" data-sheen>
                 <div class="gallery-thumb">
@@ -344,7 +375,12 @@ const aboutRows = [
           </p>
         </div>
         <div class="sec-head-links">
-          <a href="/artikel/" class="sec-head-link">Semua artikel</a>
+          <a href="/artikel/" class="sec-head-link">
+            <span>Semua artikel</span>
+            <svg class="link-arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
         </div>
       </div>
 
@@ -449,7 +485,12 @@ const aboutRows = [
       <div data-reveal style="--reveal-delay: 80ms">
         <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px">
           <h3 style="margin: 0; font-size: 15px; font-weight: 700">Cara ikut terlibat</h3>
-          <a href="/tentang/" class="band-inline-link">Selengkapnya</a>
+          <a href="/tentang/" class="band-inline-link">
+            <span>Selengkapnya</span>
+            <svg class="link-arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
         </div>
 
         <div class="projects">
@@ -509,13 +550,23 @@ const aboutRows = [
 
     const heroEl = document.getElementById('beranda');
     if (heroEl && isFinePointer && !prefersReducedMotion) {
+      const doorL = heroEl.querySelector<HTMLElement>('.door-l');
+      const doorR = heroEl.querySelector<HTMLElement>('.door-r');
+      const topo = heroEl.querySelector<HTMLElement>('.topo');
       let heroRaf = 0;
       let nextHx = 0;
       let nextHy = 0;
       const applyHeroParallax = () => {
         heroRaf = 0;
-        heroEl.style.setProperty('--hx', nextHx.toFixed(3));
-        heroEl.style.setProperty('--hy', nextHy.toFixed(3));
+        if (nextHx === 0 && nextHy === 0) {
+          if (doorL) doorL.style.translate = '';
+          if (doorR) doorR.style.translate = '';
+          if (topo) topo.style.translate = '';
+          return;
+        }
+        if (doorL) doorL.style.translate = `${(nextHx * -10).toFixed(2)}px ${(nextHy * -4).toFixed(2)}px`;
+        if (doorR) doorR.style.translate = `${(nextHx * 10).toFixed(2)}px ${(nextHy * -4).toFixed(2)}px`;
+        if (topo) topo.style.translate = `${(nextHx * -8).toFixed(2)}px ${(nextHy * -6).toFixed(2)}px`;
       };
       heroEl.addEventListener(
         'pointermove',

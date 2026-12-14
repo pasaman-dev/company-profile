@@ -20,9 +20,12 @@ const hasFeatured = items.some((item) => item.data.featured);
       <p class="lead">
         {settings?.gallery_page_lead ?? 'Potret pertemuan, workshop, ngoding bareng, dan kolaborasi komunitas anak nagari di Kabupaten Pasaman.'}
       </p>
-      <div style="margin-top: 16px">
-        <a href="/kegiatan/" style="font-size: 14px; font-weight: 700; color: var(--teal); text-decoration: none">
-          Lihat daftar kegiatan & agenda
+      <div style="margin-top: 12px">
+        <a href="/kegiatan/" class="inline-action-link">
+          <span>Lihat daftar kegiatan & agenda</span>
+          <svg class="link-arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
         </a>
       </div>
     </div>
@@ -42,12 +45,17 @@ const hasFeatured = items.some((item) => item.data.featured);
           )}
 
           <div class="search toolbar-search">
+            <svg class="search-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
             <label for="gallery-q" class="sr-only">
               Cari dokumentasi galeri
             </label>
             <input
               id="gallery-q"
               type="search"
+              enterkeyhint="search"
               placeholder="Cari kegiatan atau keterangan..."
               data-gallery-search
             />
@@ -55,8 +63,10 @@ const hasFeatured = items.some((item) => item.data.featured);
         </div>
       )}
 
+      <p class="filter-status" role="status" aria-live="polite" aria-atomic="true" data-gallery-status></p>
+
       {items.length > 0 && (
-        <div class="card-grid three">
+        <div class="card-grid three" data-count={items.length}>
           {
             items.map((item, idx) => {
               const dateStr = formatDateId(item.data.date);
@@ -136,7 +146,10 @@ const hasFeatured = items.some((item) => item.data.featured);
     </div>
 
     <div class="lightbox-foot">
-      <span style="font-size: 13px; font-weight: 600; color: var(--soft)" data-lb-date></span>
+      <div class="lightbox-foot-meta">
+        <span style="font-size: 13px; font-weight: 600; color: var(--soft)" data-lb-date></span>
+        <span class="lightbox-counter" data-lb-counter></span>
+      </div>
       <div style="display: flex; gap: 8px">
         <button type="button" class="act" data-lb-prev>Sebelumnya</button>
         <button type="button" class="act" data-lb-next>Berikutnya</button>
@@ -149,18 +162,21 @@ const hasFeatured = items.some((item) => item.data.featured);
     const searchInput = document.querySelector<HTMLInputElement>('[data-gallery-search]');
     const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gallery-item]'));
     const emptyEl = document.querySelector<HTMLElement>('[data-gallery-empty]');
+    const statusEl = document.querySelector<HTMLElement>('[data-gallery-status]');
     const resetBtn = document.querySelector<HTMLButtonElement>('[data-gallery-reset]');
     const dialog = document.getElementById('gallery-lightbox') as HTMLDialogElement | null;
     const lbImg = dialog?.querySelector<HTMLImageElement>('[data-lb-img]');
     const lbTitle = dialog?.querySelector<HTMLElement>('[data-lb-title]');
     const lbCaption = dialog?.querySelector<HTMLElement>('[data-lb-caption]');
     const lbDate = dialog?.querySelector<HTMLElement>('[data-lb-date]');
+    const lbCounter = dialog?.querySelector<HTMLElement>('[data-lb-counter]');
     const closeBtn = dialog?.querySelector<HTMLButtonElement>('[data-lb-close]');
     const prevBtn = dialog?.querySelector<HTMLButtonElement>('[data-lb-prev]');
     const nextBtn = dialog?.querySelector<HTMLButtonElement>('[data-lb-next]');
 
     let activeMode = 'all';
     let currentIndex = 0;
+    let lastTrigger: HTMLElement | null = null;
     let supportsDisplayTransition: boolean | undefined;
 
     const canTransitionDisplay = (): boolean => {
@@ -213,6 +229,12 @@ const hasFeatured = items.some((item) => item.data.featured);
       }
 
       if (emptyEl) emptyEl.hidden = visibleCount > 0;
+      if (statusEl) {
+        statusEl.textContent =
+          activeMode === 'all' && !q
+            ? ''
+            : `Menampilkan ${visibleCount} dari ${cards.length} foto`;
+      }
     };
 
     const showItem = (index: number) => {
@@ -231,6 +253,9 @@ const hasFeatured = items.some((item) => item.data.featured);
       lbCaption.textContent = caption;
       lbCaption.hidden = !caption;
       lbDate.textContent = date;
+      if (lbCounter) lbCounter.textContent = `${currentIndex + 1} / ${visible.length}`;
+      if (prevBtn) prevBtn.hidden = visible.length <= 1;
+      if (nextBtn) nextBtn.hidden = visible.length <= 1;
     };
 
     for (const btn of filterBtns) {
@@ -261,11 +286,19 @@ const hasFeatured = items.some((item) => item.data.featured);
         const visible = getVisibleCards();
         const idx = visible.indexOf(card);
         if (idx === -1) return;
+        lastTrigger = card;
         dialog.removeAttribute('data-closing');
         showItem(idx);
         dialog.showModal();
       });
     }
+
+    dialog?.addEventListener('close', () => {
+      if (lastTrigger && document.contains(lastTrigger) && !lastTrigger.hidden) {
+        lastTrigger.focus();
+      }
+      lastTrigger = null;
+    });
 
     closeBtn?.addEventListener('click', () => {
       if (dialog) void closeTopLayer(dialog);

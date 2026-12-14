@@ -88,8 +88,11 @@ const relatedArticles = (await getCollection('articles'))
       </div>
 
       <div style="margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line)">
-        <a href="/artikel/" style="font-weight: 700; color: var(--teal); text-decoration: none">
-          Kembali ke daftar artikel
+        <a href="/artikel/" class="inline-action-link">
+          <svg class="link-arrow is-back" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5M11 6l-6 6 6 6" />
+          </svg>
+          <span>Kembali ke daftar artikel</span>
         </a>
       </div>
     </div>

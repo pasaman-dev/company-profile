@@ -40,18 +40,25 @@ const typesPresent = Array.from(new Set(projects.map((p) => p.data.project_type)
           </div>
 
           <div class="search toolbar-search">
+            <svg class="search-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
             <label for="project-q" class="sr-only">
               Cari project
             </label>
             <input
               id="project-q"
               type="search"
+              enterkeyhint="search"
               placeholder="Cari judul atau teknologi..."
               data-project-search
             />
           </div>
         </div>
       )}
+
+      <p class="filter-status" role="status" aria-live="polite" aria-atomic="true" data-project-status></p>
 
       {projects.length > 0 && (
         <div class="card-grid" data-project-grid>
@@ -119,6 +126,7 @@ const typesPresent = Array.from(new Set(projects.map((p) => p.data.project_type)
     const searchInput = document.querySelector<HTMLInputElement>('[data-project-search]');
     const cards = document.querySelectorAll<HTMLElement>('[data-project-card]');
     const emptyEl = document.querySelector<HTMLElement>('[data-project-empty]');
+    const statusEl = document.querySelector<HTMLElement>('[data-project-status]');
     const resetBtn = document.querySelector<HTMLButtonElement>('[data-project-reset]');
 
     let activeType = 'all';
@@ -136,6 +144,12 @@ const typesPresent = Array.from(new Set(projects.map((p) => p.data.project_type)
       }
 
       if (emptyEl) emptyEl.hidden = visibleCount > 0;
+      if (statusEl) {
+        statusEl.textContent =
+          activeType === 'all' && !q
+            ? ''
+            : `Menampilkan ${visibleCount} dari ${cards.length} project`;
+      }
     };
 
     for (const btn of filterBtns) {

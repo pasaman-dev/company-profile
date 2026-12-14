@@ -11,3 +11,28 @@ Only an explicit choice of antislop during or after selects a session mode. A re
 If the mode is unresolved, ask during/after and end the response; wait for the answer before any UI review, planning, or concept. For read-only tasks, put the active-mode notice only at the start of the final answer, never in progress messages. For editing tasks, announce before the first edit and omit it from the final answer.
 To update antislop later: `npx antislop-ai --update`, or run `npx antislop-ai` and pick Overwrite them.
 <!-- antislop:end -->
+
+## Design Engineering Skills & DESIGN.md
+
+For UI, layout, typography, animation, and accessibility work on Pasamandev, follow [DESIGN.md](DESIGN.md) alongside the installed skill packs in `.agents/skills/`:
+
+- **First-principles design workflow**: `design-process` (`.agents/skills/design-process/SKILL.md`)
+- **Interaction & motion craft**: `emilkowalski/skills` (`emil-design-eng`, `mobile-native`, `review-animations`, `animate`, `choreograph`, `fix-layout-shift`)
+- **UI baseline & web performance**: `ibelick/skills` (`baseline-ui`, `create-design-md`, `fixing-accessibility`, `fixing-metadata`, `fixing-motion-performance`, `improve-ui`)
+- **Visual polish & WCAG craft**: `jakubkrehel/skills` (`better-ui`, `better-typography`, `better-layout`, `better-accessibility`, `better-colors`, `better-motion`, `better-interface`)
+- **UI/UX patterns & prefetching**: `userinterface-wiki` (`.agents/skills/userinterface-wiki/SKILL.md`)
+- **ViraUI playbooks (React / @viraui/react & audit)**: `vira-soft/viraui-skills` (`viraui-setup`, `viraui-design`, `viraui-a11y`, `viraui-motion`, `viraui-breakui`, `viraui-explore`)
+
+Human-readable Indonesian documentation for the design system and UI/UX conventions lives in [docs/04-panduan-desain-dan-uiux.md](docs/04-panduan-desain-dan-uiux.md).
+
+## Design Engineering Skills & DESIGN.md
+
+For UI, layout, typography, animation, and accessibility work on Pasamandev, follow [DESIGN.md](DESIGN.md) alongside the installed skill packs in `.agents/skills/`:
+
+- **First-principles design workflow**: `design-process` (`.agents/skills/design-process/SKILL.md`)
+- **Interaction & motion craft**: `emilkowalski/skills` (`emil-design-eng`, `mobile-native`, `review-animations`, `animate`, `choreograph`, `fix-layout-shift`)
+- **UI baseline & web performance**: `ibelick/skills` (`baseline-ui`, `create-design-md`, `fixing-accessibility`, `fixing-metadata`, `fixing-motion-performance`, `improve-ui`)
+- **Visual polish & WCAG craft**: `jakubkrehel/skills` (`better-ui`, `better-typography`, `better-layout`, `better-accessibility`, `better-colors`, `better-motion`, `better-interface`)
+- **UI/UX patterns & prefetching**: `userinterface-wiki` (`.agents/skills/userinterface-wiki/SKILL.md`)
+
+Human-readable Indonesian documentation for the design system and UI/UX conventions lives in [docs/04-panduan-desain-dan-uiux.md](docs/04-panduan-desain-dan-uiux.md).

@@ -15,9 +15,52 @@ const { event } = Astro.props;
 const { Content } = await render(event);
 const data = event.data;
 const hasRegisterUrl = Boolean(data.register_url && data.register_url.startsWith('http') && data.status !== 'completed');
+
+const pageUrl = new URL(Astro.url.pathname, Astro.site).toString();
+const homeUrl = new URL('/', Astro.site).toString();
+const jsonLd = [
+  {
+    '@type': 'Event',
+    '@id': `${pageUrl}#event`,
+    name: data.title,
+    description: data.excerpt,
+    startDate: data.date.toISOString(),
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode:
+      data.format === 'online'
+        ? 'https://schema.org/OnlineEventAttendanceMode'
+        : 'https://schema.org/OfflineEventAttendanceMode',
+    location:
+      data.format === 'online'
+        ? {
+            '@type': 'VirtualLocation',
+            url: hasRegisterUrl && data.register_url ? data.register_url : pageUrl,
+          }
+        : {
+            '@type': 'Place',
+            name: data.location,
+            address: {
+              '@type': 'PostalAddress',
+              addressRegion: 'Sumatera Barat',
+              addressCountry: 'ID',
+            },
+          },
+    organizer: { '@id': `${homeUrl}#organization` },
+    url: pageUrl,
+    ...(data.cover ? { image: new URL(data.cover, Astro.site).toString() } : {}),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Beranda', item: homeUrl },
+      { '@type': 'ListItem', position: 2, name: 'Kegiatan', item: new URL('/kegiatan/', Astro.site).toString() },
+      { '@type': 'ListItem', position: 3, name: data.title, item: pageUrl },
+    ],
+  },
+];
 ---
 
-<BaseLayout title={data.title} description={data.excerpt} ogImage={data.cover}>
+<BaseLayout title={data.title} description={data.excerpt} ogImage={data.cover} jsonLd={jsonLd}>
   <section class="sec" style="padding-top: 32px">
     <div class="wrap detail-wrap">
       <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -69,12 +112,18 @@ const hasRegisterUrl = Boolean(data.register_url && data.register_url.startsWith
         <Content />
       </div>
 
-      <div style="margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 18px">
-        <a href="/kegiatan/" style="font-weight: 700; color: var(--teal); text-decoration: none">
-          Kembali ke daftar kegiatan
+      <div style="margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 22px">
+        <a href="/kegiatan/" class="inline-action-link">
+          <svg class="link-arrow is-back" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5M11 6l-6 6 6 6" />
+          </svg>
+          <span>Kembali ke daftar kegiatan</span>
         </a>
-        <a href="/galeri/" style="font-weight: 700; color: var(--soft); text-decoration: none">
-          Lihat galeri foto
+        <a href="/galeri/" class="inline-action-link" style="color: var(--soft)">
+          <span>Lihat galeri foto</span>
+          <svg class="link-arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
         </a>
       </div>
     </div>

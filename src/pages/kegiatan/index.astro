@@ -26,9 +26,12 @@ const isExternal = (url: string | null | undefined) => Boolean(url && url.starts
       <p class="lead">
         {settings?.events_page_lead ?? 'Jadwal pertemuan rutin, workshop, sesi berbagi, dan arsip kegiatan komunitas Pasamandev.'}
       </p>
-      <div style="margin-top: 16px">
-        <a href="/galeri/" style="font-size: 14px; font-weight: 700; color: var(--teal); text-decoration: none">
-          Lihat dokumentasi foto di Galeri
+      <div style="margin-top: 12px">
+        <a href="/galeri/" class="inline-action-link">
+          <span>Lihat dokumentasi foto di Galeri</span>
+          <svg class="link-arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
         </a>
       </div>
     </div>
@@ -115,18 +118,25 @@ const isExternal = (url: string | null | undefined) => Boolean(url && url.starts
           </div>
 
           <div class="search toolbar-search">
+            <svg class="search-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
             <label for="event-q" class="sr-only">
               Cari kegiatan
             </label>
             <input
               id="event-q"
               type="search"
+              enterkeyhint="search"
               placeholder="Cari kegiatan atau lokasi..."
               data-event-search
             />
           </div>
         </div>
       )}
+
+      <p class="filter-status" role="status" aria-live="polite" aria-atomic="true" data-event-status></p>
 
       {allEvents.length > 0 && (
         <div class="card-grid" data-event-grid>
@@ -193,6 +203,7 @@ const isExternal = (url: string | null | undefined) => Boolean(url && url.starts
     const searchInput = document.querySelector<HTMLInputElement>('[data-event-search]');
     const eventCards = document.querySelectorAll<HTMLElement>('[data-event-card]');
     const emptyEl = document.querySelector<HTMLElement>('[data-event-empty]');
+    const statusEl = document.querySelector<HTMLElement>('[data-event-status]');
     const resetBtn = document.querySelector<HTMLButtonElement>('[data-event-reset]');
 
     let activeStatus = 'all';
@@ -210,6 +221,12 @@ const isExternal = (url: string | null | undefined) => Boolean(url && url.starts
       }
 
       if (emptyEl) emptyEl.hidden = visibleCount > 0;
+      if (statusEl) {
+        statusEl.textContent =
+          activeStatus === 'all' && !q
+            ? ''
+            : `Menampilkan ${visibleCount} dari ${eventCards.length} kegiatan`;
+      }
     };
 
     for (const btn of statusBtns) {

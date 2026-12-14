@@ -7,21 +7,18 @@ interface Props {
 const { location, disclaimer } = Astro.props;
 ---
 
-<footer class="band" style="border-top: 1px solid rgba(238, 241, 228, 0.12)">
-  <div
-    class="wrap"
-    style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; padding-top: 24px; padding-bottom: 28px; font-size: 13px; color: #B7C2BB"
-  >
+<footer class="band site-footer">
+  <div class="wrap footer-inner">
     <span>{location}</span>
-    <nav aria-label="Tautan halaman" style="display: flex; flex-wrap: wrap; gap: 14px; font-weight: 600">
-      <a href="/project/" style="text-decoration: none">Project</a>
-      <a href="/kegiatan/" style="text-decoration: none">Kegiatan</a>
-      <a href="/artikel/" style="text-decoration: none">Artikel</a>
-      <a href="/galeri/" style="text-decoration: none">Galeri</a>
-      <a href="/tentang/" style="text-decoration: none">Tentang</a>
-      <a href="https://peta.pasamandev.com" target="_blank" rel="noopener noreferrer" style="text-decoration: none">Peta Pasaman</a>
-      <a href="https://data.pasamandev.com" target="_blank" rel="noopener noreferrer" style="text-decoration: none">Data Pasaman</a>
+    <nav class="footer-nav" aria-label="Tautan halaman">
+      <a href="/project/">Project</a>
+      <a href="/kegiatan/">Kegiatan</a>
+      <a href="/artikel/">Artikel</a>
+      <a href="/galeri/">Galeri</a>
+      <a href="/tentang/">Tentang</a>
+      <a href="https://peta.pasamandev.com" target="_blank" rel="noopener noreferrer">Peta Pasaman</a>
+      <a href="https://data.pasamandev.com" target="_blank" rel="noopener noreferrer">Data Pasaman</a>
     </nav>
-    <span>{disclaimer}</span>
+    <span class="footer-note">{disclaimer}</span>
   </div>
 </footer>

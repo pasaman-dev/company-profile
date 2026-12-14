@@ -47,17 +47,24 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
         </div>
 
         <div class="search toolbar-search">
+          <svg class="search-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
           <label for="article-q" class="sr-only">
             Cari artikel
           </label>
           <input
             id="article-q"
             type="search"
+            enterkeyhint="search"
             placeholder="Cari judul atau topik..."
             data-article-search
           />
         </div>
       </div>
+
+      <p class="filter-status" role="status" aria-live="polite" aria-atomic="true" data-article-status></p>
 
       <div class="card-grid" data-article-grid>
         {
@@ -125,6 +132,7 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
     const searchInput = document.querySelector<HTMLInputElement>('[data-article-search]');
     const articleCards = document.querySelectorAll<HTMLElement>('[data-article-card]');
     const emptyEl = document.querySelector<HTMLElement>('[data-article-empty]');
+    const statusEl = document.querySelector<HTMLElement>('[data-article-status]');
     const resetBtn = document.querySelector<HTMLButtonElement>('[data-article-reset]');
 
     let activeCat = 'all';
@@ -144,6 +152,12 @@ const categoriesPresent = Array.from(new Set(articles.map((a) => a.data.category
       }
 
       if (emptyEl) emptyEl.hidden = visibleCount > 0;
+      if (statusEl) {
+        statusEl.textContent =
+          activeCat === 'all' && !q
+            ? ''
+            : `Menampilkan ${visibleCount} dari ${articleCards.length} artikel`;
+      }
     };
 
     for (const btn of catBtns) {
